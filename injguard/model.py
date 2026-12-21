@@ -1,0 +1,34 @@
+"""Baseline ML: TF-IDF char n-gram + LogisticRegression. Cukup untuk MVP; upgrade path: transformer kecil."""
+import joblib
+from pathlib import Path
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+
+MODEL_PATH = Path(__file__).resolve().parent.parent / "data" / "model.joblib"
+
+
+def build() -> Pipeline:
+    return Pipeline([
+        ("tfidf", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), min_df=1, lowercase=True)),
+        ("clf", LogisticRegression(max_iter=1000, C=4.0)),
+    ])
+
+
+def train(texts: list[str], labels: list[int]) -> Pipeline:
+    pipe = build()
+    pipe.fit(texts, labels)
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(pipe, MODEL_PATH)
+    return pipe
+
+
+def load() -> Pipeline | None:
+    if MODEL_PATH.exists():
+        return joblib.load(MODEL_PATH)
+    return None
+
+
+def predict_proba(pipe: Pipeline, text: str) -> float:
+    """Peluang kelas injection (1)."""
+    return float(pipe.predict_proba([text])[0][1])
