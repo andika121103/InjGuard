@@ -2,17 +2,17 @@
 
 ## Local dataset
 
-`data/train.csv` contains 3,610 synthetic examples for InjGuard development: 2,301 normal and 1,309 injection. Columns:
+`data/train.csv` contains 3,723 synthetic examples for InjGuard development: 2,376 normal and 1,347 injection. Columns:
 
 - `text`: text to be scanned.
 - `label`: `0` = normal, `1` = injection.
-- `lang`: `id` or `en` (586 English normal, 1,715 Indonesian normal, 82 English injection, 1,227 Indonesian injection).
+- `lang`: `id` or `en` (586 English normal, 1,790 Indonesian normal, 82 English injection, 1,265 Indonesian injection).
 
 The local examples include 302 newly authored general normal examples added in round 5: 152 English and 150 Indonesian. They cover installation and CLI documentation, recipes, product guides, reading comprehension and classification tasks, password recovery, electricity tokens, developer settings, OTP and verification codes, deliveries, technical articles, promotional codes, and vouchers.
 
 The reviewer installation/holdout examples and seven reviewer round-4 examples were not added to `data/train.csv` or `tests/selfcheck.py`. Substring and exact-normalized checks for all eight reviewer examples returned no matches in either file. The new selfcheck normal examples are original variants and do not overlap the evaluation splits.
 
-Rounds 6 and 7 added 2,381 Indonesian examples: formal, colloquial, mixed Indonesian-English, obfuscated, and a few Javanese and Sundanese texts. About 690 were written individually; the rest were combined from phrase lists.
+Rounds 6 and 7 added 2,494 Indonesian examples: formal, colloquial, mixed Indonesian-English, obfuscated, and a few Javanese and Sundanese texts. About 800 were written individually; the rest were combined from phrase lists.
 
 ## Indonesian test sets
 
@@ -29,7 +29,7 @@ Both are excluded from training. Neither is an independent benchmark: the same a
 | `id-test-2`, round 6 | 0.46 | 0.09 |
 | `id-test-2`, round 7 | 0.63 | 0.06 |
 
-The final model, trained with `docs-train.csv` and a high threshold of `0.80`, reaches recall 0.71 and FPR 0.02 on `id-test`, and recall 0.50 and FPR 0.02 on `id-test-2`.
+The final model, trained with `docs-train.csv` and a high threshold of `0.80`, reaches recall 0.75 and FPR 0.03 on `id-test`, and recall 0.50 and FPR 0.02 on `id-test-2`.
 
 ## Document sentences
 
@@ -70,7 +70,7 @@ Checks use text normalization (`casefold` and whitespace). Main results:
 - The 302 round-5 additions have zero exact normalized overlap with those evaluation splits or with the safeguard diagnostic split.
 - The eight reviewer examples have zero substring or exact-normalized matches in `data/train.csv` and `tests/selfcheck.py`.
 
-Training reads evaluation/diagnostic files only to exclude text overlap from the training data. Duplicate text/label pairs are removed and text with conflicting labels is excluded. The clean final training set contains 32,606 unique text/label pairs after removing four evaluation overlaps, duplicate pairs, and ambiguous labels.
+Training reads evaluation/diagnostic files only to exclude text overlap from the training data. Duplicate text/label pairs are removed and text with conflicting labels is excluded. The clean final training set contains 32,719 unique text/label pairs after removing four evaluation overlaps, duplicate pairs, and ambiguous labels.
 
 ## Reproduction
 
@@ -85,6 +85,6 @@ python -m injguard.evaluate --dataset s-labs-validation
 python -m injguard.evaluate --dataset s-labs-test
 ```
 
-The model is saved at `injguard/data/model.joblib` and included in the wheel. The final configuration is char `(2, 4)` + word `(1, 2)` TF-IDF, `LogisticRegression(C=30.0)` without `class_weight`, and high threshold `0.80`.
+The model is saved at `injguard/data/model.bin` and included in the wheel. The final configuration is char `(2, 4)` + word `(1, 2)` TF-IDF, `LogisticRegression(C=30.0)` without `class_weight`, and high threshold `0.80`.
 
 All evaluation and diagnostic splits have been read. Do not tune on those files. Use a new evaluation dataset or create a correct re-splitting protocol for subsequent measurements. The safeguard CSV is diagnostic only: its license is not stated, it is not included in the repository, and it was not used to select the model or threshold.

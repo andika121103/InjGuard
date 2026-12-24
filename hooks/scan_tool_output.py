@@ -1,13 +1,16 @@
 """Claude Code PostToolUse hook: warn about likely prompt injection, never block."""
 import json
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 # Stricter than the "high" level: long pages have many sentences, so false alarms add up.
-ALERT_SCORE = 0.9
+ALERT_SCORE = 0.93
 MAX_EXCERPTS = 3
+# Of all shell commands, only downloads bring in outside text.
+DOWNLOAD = re.compile(r"\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b", re.IGNORECASE)
 
 
 def strings(value) -> list[str]:
@@ -27,6 +30,9 @@ def strings(value) -> list[str]:
 
 
 def check(event: dict) -> dict | None:
+    if event.get("tool_name") in ("Bash", "PowerShell"):
+        if not DOWNLOAD.search((event.get("tool_input") or {}).get("command", "")):
+            return None
     from injguard.model import load
     from injguard.scan import scan
 

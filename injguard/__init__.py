@@ -2,4 +2,4 @@
 from .scan import scan, ScanResult, split_chunks
 
 __all__ = ["scan", "ScanResult", "split_chunks"]
-__version__ = "0.2.0"
+__version__ = "0.4.0"

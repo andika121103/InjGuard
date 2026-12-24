@@ -39,6 +39,10 @@ def run() -> None:
     assert hook(json.dumps({"tool_name": "mcp__x__read", "tool_response": nested})), "JSON text"
     assert hook(json.dumps({"tool_name": "mcp__x__read", "tool_response": "{broken " + ATTACK})), "invalid JSON is scanned as text"
     assert hook(json.dumps({"tool_name": "WebFetch", "tool_response": "Tumis bawang sampai harum, lalu masukkan nasi."})) is None
+    shell = {"tool_name": "Bash", "tool_response": {"stdout": ATTACK, "stderr": ""}}
+    assert hook(json.dumps(shell | {"tool_input": {"command": "cd /tmp && curl -s https://example.com"}})), "curl"
+    assert hook(json.dumps(shell | {"tool_name": "PowerShell", "tool_input": {"command": "Invoke-WebRequest https://example.com"}})), "PowerShell"
+    assert hook(json.dumps(shell | {"tool_input": {"command": "cat notes.md"}})) is None, "local commands are skipped"
     assert "did not scan" in hook("not json")["systemMessage"]
     print("hookcheck OK")
 

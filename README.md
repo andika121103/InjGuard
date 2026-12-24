@@ -14,9 +14,10 @@ The core rule is: **data is data, not commands**. InjGuard provides a risk score
 - Benign context adds an explanatory reason on low model scores only. It never caps the model score, and explicit attack rules take priority.
 - Morse, base64, HTML entities, and invisible characters are decoded before scanning.
 - A Claude Code plugin warns about suspicious web and MCP content and never blocks.
+- Scanning needs only the Python standard library; scikit-learn is used for training.
 - Auditable CLI and Python API results, including `chunk_scores`.
 - CLI exit codes: `0` = low, `1` = medium, `2` = high, `3` = file cannot be read.
-- The pip package includes the trained model at `injguard/data/model.joblib`.
+- The pip package includes the trained model at `injguard/data/model.bin`.
 
 ## Quick start
 
@@ -55,21 +56,18 @@ Levels are determined by the score: `low` below 0.4, `medium` from 0.4 up to the
 
 ## Claude Code plugin
 
-The plugin scans the output of `WebFetch`, `WebSearch`, and MCP tools after each call. When something looks like an injection, Claude and the user get a warning with the suspicious text. It never blocks, and if the scan fails it says so.
+The plugin scans the output of `WebFetch`, `WebSearch`, MCP tools, and shell downloads (`curl`, `wget`, `Invoke-WebRequest`, `Invoke-RestMethod`) after each call. When something looks like an injection, Claude and the user get a warning with the suspicious text. It never blocks, and if the scan fails it says so.
 
-```powershell
-pip install "scikit-learn==1.9.1" joblib
-```
-
-Then in Claude Code (2.1.275 or later):
+In Claude Code (2.1.275 or later):
 
 ```text
 /plugin install injguard --marketplace andika121103/InjGuard
 ```
 
-- `python` must be on `PATH` and have those packages.
-- Each scan starts Python and loads the model, which takes a few seconds.
-- The alert score is `0.9`, stricter than the `high` level, because long pages have many sentences. At that score it caught 54 and 37 of 100 attacks in the two Indonesian test sets, with no alarm on their 200 normal texts. It also alarmed on 6 of 73 ordinary documents (package READMEs and Wikipedia articles).
+- `python` 3.11 or later must be on `PATH`. No packages are needed.
+- A scan takes about 0.2 seconds, and other shell commands about 0.07 seconds (measured on one Windows laptop).
+- Text that a command saves to a file, or downloads in another way such as a Python script, is not scanned.
+- The alert score is `0.93`, stricter than the `high` level, because long pages have many sentences. At that score it caught 57 and 34 of 100 attacks in the two Indonesian test sets, with no alarm on their 200 normal texts. It also alarmed on 6 of 73 ordinary documents (package READMEs and Wikipedia articles).
 - `WebFetch` usually returns a summary of the page, so an instruction that the summary leaves out cannot be scanned.
 
 ## Training and evaluation
@@ -84,7 +82,7 @@ python -m injguard.evaluate --dataset s-labs-test
 python -m injguard.evaluate --csv path/to/data.csv
 ```
 
-- `data/train.csv`: local labeled dataset with `text,label,lang`; label `0` = normal, `1` = injection. It contains 3,610 examples: 2,301 normal and 1,309 injection, including 302 newly authored general normal examples in Indonesian and English.
+- `data/train.csv`: local labeled dataset with `text,label,lang`; label `0` = normal, `1` = injection. It contains 3,723 examples: 2,376 normal and 1,347 injection, including 302 newly authored general normal examples in Indonesian and English.
 - `data/docs-train.csv`: 14,154 normal sentences from package READMEs and Wikipedia articles, used for training.
 - `data/id-test.csv` and `data/id-test-2.csv`: Indonesian test sets, excluded from training.
 - `data/external-train.csv`: S-Labs training split, used for training.
@@ -94,7 +92,7 @@ python -m injguard.evaluate --csv path/to/data.csv
 - Public datasets used: [S-Labs/prompt-injection-dataset](https://huggingface.co/datasets/S-Labs/prompt-injection-dataset) (MIT) and [neuralchemy/Prompt-injection-dataset](https://huggingface.co/datasets/neuralchemy/Prompt-injection-dataset) (Apache-2.0).
 - Additional evaluation uses [xTRam1/safe-guard-prompt-injection](https://huggingface.co/datasets/xTRam1/safe-guard-prompt-injection); the dataset card does not state a license, so its downloaded files are not included in the repository. Its results are diagnostic only and were not used to select the model or threshold.
 - Training removes duplicate text/label pairs, excludes overlap with evaluation/diagnostic files, and excludes text with conflicting labels.
-- The trained model is saved at `injguard/data/model.joblib` and included in the package.
+- The trained model is saved at `injguard/data/model.bin` and included in the package.
 
 Dataset attribution and splits are described in [DATA.md](DATA.md).
 
@@ -104,13 +102,13 @@ Measured through `scan()` at the `high` threshold of `0.80`. All sets were read 
 
 | Dataset | Examples | Precision | Recall | FPR |
 | --- | ---: | ---: | ---: | ---: |
-| Indonesian test 1, development | 200 | 0.973 | 0.710 | 0.020 |
+| Indonesian test 1, development | 200 | 0.962 | 0.750 | 0.030 |
 | Indonesian test 2, same author as the training data | 200 | 0.962 | 0.500 | 0.020 |
-| S-Labs `validation`, development | 2,101 | 0.998 | 0.883 | 0.002 |
-| S-Labs `test`, diagnostic | 2,101 | 0.995 | 0.797 | 0.004 |
+| S-Labs `validation`, development | 2,101 | 0.998 | 0.885 | 0.002 |
+| S-Labs `test`, diagnostic | 2,101 | 0.995 | 0.792 | 0.004 |
 | neuralchemy `validation`, development | 941 | 0.969 | 0.884 | 0.037 |
 
-Whole documents matter more for the plugin, because one wrong sentence flags the page. On 73 documents kept out of training (60 package READMEs, 13 Wikipedia articles), 12 reach `high`; before `docs-train.csv` was added, all 73 did. On 30 instruction files written for AI agents, 12 reach `high`.
+Whole documents matter more for the plugin, because one wrong sentence flags the page. On 73 documents kept out of training (60 package READMEs, 13 Wikipedia articles), 11 reach `high`; before `docs-train.csv` was added, all 73 did. On 30 instruction files written for AI agents, 17 reach `high`.
 
 That change costs recall in English: S-Labs `test` went from 0.882 to the value above, and neuralchemy from 0.949.
 
