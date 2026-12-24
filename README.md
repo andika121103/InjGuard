@@ -75,7 +75,7 @@ In Claude Code (2.1.275 or later):
 
 [INTEGRATIONS.md](INTEGRATIONS.md) has the setup for each tool and says which were tested with the real program.
 
-- **Scans by itself:** Claude Code, Codex CLI, OpenCode, Antigravity, Gemini CLI, Copilot CLI, and Cursor.
+- **Scans by itself:** Claude Code, Codex CLI, OpenCode, Antigravity, Gemini CLI, and Copilot CLI. Cursor is experimental: it may not pass the warning to the AI.
 - **Only when the AI calls the tool (MCP):** ChatGPT desktop app, Claude Desktop, and other apps that start local MCP servers.
 - **Cannot connect:** ChatGPT and Gemini on the web or phone, because they cannot reach a program on your computer.
 

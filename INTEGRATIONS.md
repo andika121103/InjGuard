@@ -11,7 +11,7 @@ All connections use the same scanner on your computer. Nothing is uploaded, no n
 | Antigravity | hook | Yes: web search, MCP, shell downloads | No, follows the documentation |
 | Gemini CLI | hook | Yes: web, MCP, shell downloads | No, follows the documentation |
 | Copilot CLI | hook | Yes: web, shell downloads, and probably MCP (not documented) | No, follows the documentation |
-| Cursor | hook | MCP and shell downloads. Some versions were reported to drop the warning | No, follows the documentation |
+| Cursor (experimental) | hook | Scans MCP and shell downloads, but users report that Cursor may not pass the warning to the AI | No, follows the documentation |
 | Claude Desktop and other apps that start local MCP servers | MCP | No, only when the AI calls `scan_text` | Server tested with the official Python MCP client 2.3.0 |
 | ChatGPT and Gemini on the web or phone | not possible | No | They only reach servers on the internet or through a tunnel, and InjGuard stays on your computer |
 
@@ -42,6 +42,8 @@ Start Codex, run `/hooks`, then review and trust the InjGuard hook. Codex skips 
 
 ## OpenCode 2
 
+The plugin uses the version 2 plugin API and does not work in version 1.
+
 Add the plugin folder to `opencode.json`:
 
 ```json
@@ -67,6 +69,8 @@ Add the plugin folder to `opencode.json`:
 Antigravity cannot show a separate warning, so InjGuard puts it in front of the unchanged result.
 
 ## Gemini CLI
+
+Since June 18, 2026, free and Google One accounts use Antigravity instead.
 
 `~/.gemini/settings.json`:
 

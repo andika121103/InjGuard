@@ -16,6 +16,7 @@ MAX_EXCERPTS = 3
 # Of all shell commands, only downloads bring in outside text.
 DOWNLOAD = re.compile(r"\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b", re.IGNORECASE)
 
+OUTPUT_FIELDS = {"tool_response", "tool_output", "tool_result", "toolResult", "result"}
 SHELLS = {"bash", "powershell", "shell", "run_shell_command", "run_command"}
 # Local tools of hosts whose hook runs after every tool. Their output is the user's own files.
 LOCAL = {
@@ -32,6 +33,8 @@ def normalize(event: dict) -> tuple[str, str, object, object]:
         return "antigravity", call.get("name"), call.get("args"), event.get("result")
     if "toolName" in event:
         return "copilot", event["toolName"], event.get("toolArgs"), event.get("toolResult")
+    if "tool_result" in event:  # Copilot's second format, for hooks named PostToolUse
+        return "copilot", event.get("tool_name"), event.get("tool_input"), event["tool_result"]
     if "tool_output" in event:
         return "cursor", event.get("tool_name"), event.get("tool_input"), event["tool_output"]
     output = event.get("tool_response")
@@ -83,6 +86,8 @@ def check(event: dict) -> dict | None:
             return None
     elif name.lower() in LOCAL:
         return None
+    if not OUTPUT_FIELDS & event.keys():
+        return reply(host, event, "InjGuard did not scan this output: unknown event format.")
     from injguard.model import load
     from injguard.scan import MAX_CHARS, scan
 

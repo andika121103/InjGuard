@@ -29,6 +29,9 @@ HOSTS = {
     "copilot": (lambda tool, args, out: {"toolName": tool, "toolArgs": json.dumps(args),
                                          "toolResult": {"resultType": "success", "textResultForLlm": out}},
                 lambda r: r["additionalContext"], "web_fetch", "powershell"),
+    "copilot PostToolUse": (lambda tool, args, out: {"hook_event_name": "PostToolUse", "tool_name": tool, "tool_input": args,
+                                                     "tool_result": {"result_type": "success", "text_result_for_llm": out}},
+                            lambda r: r["additionalContext"], "web_fetch", "Bash"),
     "cursor": (lambda tool, args, out: {"hook_event_name": "postToolUse", "tool_name": tool, "tool_input": args,
                                         "tool_output": json.dumps({"output": out})},
                lambda r: r["additional_context"], "MCP:get", "Shell"),
@@ -52,6 +55,8 @@ def run() -> None:
     copilot, gemini = HOSTS["copilot"][0], HOSTS["gemini"]
     assert hook(json.dumps(copilot("view", {"path": "notes.md"}, PAGE))) is None, "local file tools are skipped"
     assert hook(json.dumps(gemini[0]("web_fetch", {}, PAGE)))["hookSpecificOutput"]["hookEventName"] == "AfterTool"
+    for unknown in ({"tool_name": "WebFetch", "output": PAGE}, {"toolName": "web_fetch", "output": PAGE}):
+        assert "did not scan" in json.dumps(hook(json.dumps(unknown))), "an unknown format must not pass silently"
     for broken in ({"toolCall": 5}, {"toolName": None}, {"toolCall": None, "result": 7}, [], 5):
         hook(json.dumps(broken))  # hook() checks for a clean exit
 
