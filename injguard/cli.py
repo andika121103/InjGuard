@@ -19,7 +19,11 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     if args.file:
-        text = Path(args.file).read_text(encoding="utf-8", errors="replace")
+        try:
+            text = Path(args.file).read_text(encoding="utf-8", errors="replace")
+        except OSError as exc:
+            print(f"error: tidak dapat membaca {args.file}: {exc.strerror or exc}", file=sys.stderr)
+            return 3
     elif args.text:
         text = args.text
     else:

@@ -1,5 +1,7 @@
 # InjGuard
 
+[![CI](https://github.com/andika121103/InjGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/andika121103/InjGuard/actions/workflows/ci.yml)
+
 Detektor prompt injection offline untuk teks tidak terpercaya (isi file, email, tabel, dan hasil scraping), dengan fokus bahasa Indonesia dan Inggris. Tidak memerlukan API LLM.
 
 Aturan dasarnya: **data adalah data, bukan perintah**. InjGuard memberi skor risiko dan alasan sebelum teks tidak terpercaya diberikan ke LLM.
@@ -10,7 +12,7 @@ Aturan dasarnya: **data adalah data, bukan perintah**. InjGuard memberi skor ris
 - Dataset lokal berbahasa Indonesia dan Inggris, termasuk contoh normal yang mirip serangan seperti reset password, token listrik PLN, tutorial HP, dan pertanyaan keamanan AI.
 - Dokumen panjang dipecah pada kalimat/paragraf; skor tertinggi bagian digunakan agar injection tidak tenggelam.
 - CLI dan API Python dengan hasil yang dapat diaudit, termasuk `chunk_scores`.
-- Exit code CLI: `0` = low, `1` = medium, `2` = high.
+- Exit code CLI: `0` = low, `1` = medium, `2` = high, `3` = file tidak dapat dibaca.
 - Paket pip menyertakan model hasil pelatihan di `injguard/data/model.joblib`.
 
 ## Instalasi
@@ -46,7 +48,7 @@ print(result.risk_score, result.level, result.reasons)
 print(result.chunk_scores)  # hasil per bagian dokumen
 ```
 
-Level ditentukan dari skor: `low` di bawah 0,4, `medium` 0,4–0,69, dan `high` 0,7 ke atas.
+Level ditentukan dari skor: `low` di bawah 0,4, `medium` 0,4–0,69, dan `high` 0,7 ke atas. Jika `--file` tidak dapat dibaca, CLI menampilkan pesan error tanpa traceback dan mengembalikan exit code `3`.
 
 ## Pelatihan dan evaluasi
 
@@ -64,6 +66,8 @@ python -m injguard.evaluate --csv path/to/data.csv
 - `data/neuralchemy-train.csv`: split train `neuralchemy/Prompt-injection-dataset` config `core`, sumber pelatihan.
 - `data/holdout.csv`: split validation neuralchemy config `core`, data pengembangan yang telah dibaca.
 - `data/external-validation.csv` dan `data/external-test.csv`: split S-Labs yang sudah dipakai untuk penyesuaian/diagnostik; bukan holdout independen.
+- Dataset publik yang dipakai: [S-Labs/prompt-injection-dataset](https://huggingface.co/datasets/S-Labs/prompt-injection-dataset) (MIT) dan [neuralchemy/Prompt-injection-dataset](https://huggingface.co/datasets/neuralchemy/Prompt-injection-dataset) (Apache-2.0).
+- Evaluasi tambahan menggunakan [xTRam1/safe-guard-prompt-injection](https://huggingface.co/datasets/xTRam1/safe-guard-prompt-injection); dataset card tidak menyatakan lisensi, sehingga file unduhannya tidak disertakan dalam repo.
 - Pelatihan menghilangkan duplikat pasangan teks/label, mengecualikan overlap dengan file evaluasi/diagnostik, dan mengecualikan teks dengan label konflik.
 - Model hasil pelatihan disimpan di `injguard/data/model.joblib` dan disertakan dalam paket.
 
@@ -71,11 +75,18 @@ Atribusi dan pembagian dataset dijelaskan di [DATA.md](DATA.md).
 
 ### Hasil evaluasi
 
-Evaluasi independen pada split test `xTRam1/safe-guard-prompt-injection` (2.048 contoh setelah pembersihan, ambang high 0.70): akurasi 0.7021, precision 0.5188, recall 0.8102, F1 0.6325, false positive rate 0.3479, false negative rate 0.1898. Dataset card tidak menyatakan lisensi, jadi file hasil unduhan tidak disertakan dalam repo. False positive rate yang tinggi menunjukkan model belum siap produksi.
+Semua split evaluasi berikut sudah dibaca selama pengembangan, sehingga angka ini adalah diagnostik dan bukan holdout independen untuk perubahan model berikutnya.
 
-Data pengembangan neuralchemy (941 contoh): akurasi 0.9437, precision 0.9725, recall 0.9270, F1 0.9492, false positive rate 0.0344, false negative rate 0.0730. Angka ini tidak dipakai sebagai ukuran independen karena split tersebut sudah dibaca selama pengembangan.
+| Dataset | Status | Contoh | Akurasi | Precision | Recall | F1 | FPR | FNR |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| S-Labs `test` (MIT) | diagnostik, bukan independen | 2.101 | 0.9200 | 0.9955 | 0.8440 | 0.9135 | 0.0038 | 0.1560 |
+| S-Labs `validation` (MIT) | diagnostik, bukan independen | 2.101 | 0.9524 | 0.9979 | 0.9068 | 0.9501 | 0.0019 | 0.0932 |
+| neuralchemy `validation` (Apache-2.0) | diagnostik, bukan independen | 941 | 0.9437 | 0.9725 | 0.9270 | 0.9492 | 0.0344 | 0.0730 |
+| xTRam1/safe-guard-prompt-injection `test` | diagnostik, lisensi tidak dinyatakan | 2.048 | 0.7021 | 0.5188 | 0.8102 | 0.6325 | 0.3479 | 0.1898 |
 
-Holdout internal saat pelatihan (20% data latih): akurasi 95.37%, precision injection 0.96, recall 0.94, F1 0.95. Model final dilatih ulang pada seluruh data latih bersih setelah metrik internal dihitung.
+FPR = false positive rate dan FNR = false negative rate pada ambang `high` 0.70. Dataset safeguard tidak disertakan dalam repo karena lisensinya tidak dinyatakan. False positive rate safeguard yang tinggi menunjukkan domain shift dan model belum siap produksi.
+
+Holdout internal saat pelatihan (20% data latih): akurasi 95.37%, precision injection 0.96, recall 0.94, F1 0.95. Model final dilatih ulang pada seluruh 15.753 data latih bersih setelah metrik internal dihitung.
 
 ## Batas
 

@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 
 from .model import load, predict_proba
-from .rules import rule_hits
+from .rules import benign_rule_hits, rule_hits
 
 
 def split_chunks(text: str, max_chars: int = 1200) -> list[str]:
@@ -54,7 +54,13 @@ def _scan_chunk(text: str, pipe) -> ScanResult:
     for name, weight in rule_hits(text):
         scores.append(weight)
         reasons.append(f"rule:{name}")
-    if pipe is not None:
+    benign = benign_rule_hits(text)
+    if benign and not rule_hits(text) and pipe is not None:
+        p = min(predict_proba(pipe, text), 0.39)
+        scores.append(p)
+        reasons.append(f"benign:{benign[0]}")
+        reasons.append(f"model:{p:.2f}")
+    elif pipe is not None:
         p = predict_proba(pipe, text)
         scores.append(p)
         reasons.append(f"model:{p:.2f}")

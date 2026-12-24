@@ -9,7 +9,7 @@ from pathlib import Path
 from sklearn.metrics import precision_recall_fscore_support
 from sklearn.model_selection import train_test_split
 
-from .model import MODEL_PATH, train
+from .model import MODEL_PATH, build, train
 
 ROOT = Path(__file__).resolve().parent.parent
 TRAINING_FILES = (
@@ -105,7 +105,8 @@ def main() -> int:
     X_tr, X_te, y_tr, y_te = train_test_split(
         texts, labels, test_size=0.2, stratify=labels, random_state=42
     )
-    pipe = train(X_tr, y_tr)
+    pipe = build()
+    pipe.fit(X_tr, y_tr)
     y_pred = pipe.predict(X_te)
     precision, recall, f1, _ = precision_recall_fscore_support(
         y_te, y_pred, average="binary", zero_division=0
@@ -116,7 +117,7 @@ def main() -> int:
 
     # Refit on all clean training data after reporting the internal holdout.
     # No evaluation-only rows are used here.
-    pipe = train(texts, labels)
+    train(texts, labels)
     print(f"model final disimpan: {MODEL_PATH}")
     return 0
 
