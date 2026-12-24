@@ -1,8 +1,9 @@
 """Self-check for the hook formats of the other AI tools: python -m tests.hostcheck
 
-The events follow each product's documentation.
+The events follow each product's documentation. OpenCode's plugin is run when Node.js is available.
 """
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -62,6 +63,11 @@ def run() -> None:
     done = subprocess.run([sys.executable, str(ROOT / "hooks" / "mcp_server.py")], cwd=ROOT / "data", capture_output=True,
                           input=b'{"jsonrpc":"2.0","id":1,"method":"ping"}\n', timeout=60)
     assert json.loads(done.stdout) == {"jsonrpc": "2.0", "id": 1, "result": {}}
+
+    if shutil.which("node"):
+        subprocess.run(["node", str(ROOT / "tests" / "opencodecheck.mjs"), sys.executable], check=True, timeout=120)
+    else:
+        print("opencodecheck skipped: Node.js not found")
     print("hostcheck OK")
 
 

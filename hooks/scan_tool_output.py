@@ -1,6 +1,6 @@
 """Hook that runs after a tool call: warn about likely prompt injection, never block.
 
-Works with Claude Code, Codex, Gemini CLI, Antigravity, Copilot CLI, and Cursor. Each sends its own JSON;
+Works with Claude Code, Codex, Gemini CLI, Antigravity, Copilot CLI, Cursor, and the OpenCode plugin. Each sends its own JSON;
 normalize() and reply() are the only places that know the differences.
 """
 import json
