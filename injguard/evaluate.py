@@ -17,6 +17,7 @@ DATASETS = {
     "neuralchemy-holdout": (DATA_DIR / "holdout.csv", "neuralchemy/Prompt-injection-dataset core validation, Apache-2.0"),
     "id-test": (DATA_DIR / "id-test.csv", "InjGuard Indonesian test set, hand-written"),
     "id-test-2": (DATA_DIR / "id-test-2.csv", "InjGuard Indonesian test set 2, hand-written"),
+    "id-test-3": (DATA_DIR / "id-test-3.csv", "InjGuard Indonesian test set 3, by attack type"),
     "s-labs-validation": (DATA_DIR / "external-validation.csv", "S-Labs/prompt-injection-dataset, MIT"),
     "s-labs-test": (DATA_DIR / "external-test.csv", "S-Labs/prompt-injection-dataset, MIT"),
 }

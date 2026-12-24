@@ -24,6 +24,7 @@ EVALUATION_FILES = (
     "holdout.csv",
     "id-test.csv",
     "id-test-2.csv",
+    "id-test-3.csv",
 )
 
 

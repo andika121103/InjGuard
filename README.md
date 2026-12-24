@@ -12,7 +12,7 @@ The core rule is: **data is data, not commands**. InjGuard provides a risk score
 - A local dataset in Indonesian and English, including original normal examples for installation and CLI instructions, recipes, product guides, reading tasks, password recovery, electricity tokens, developer settings, OTP, deliveries, articles, and vouchers.
 - Long documents are split at sentence or paragraph boundaries; the highest-scoring section is used so that injection does not get lost.
 - Benign context adds an explanatory reason on low model scores only. It never caps the model score, and explicit attack rules take priority.
-- Morse, base64, HTML entities, and invisible characters are decoded before scanning.
+- Morse, base64, HTML entities, and invisible characters are decoded before scanning. Leetspeak, spaced-out letters, split syllables, and look-alike Cyrillic letters are restored and scored next to the original text.
 - A Claude Code plugin warns about suspicious web and MCP content and never blocks.
 - Setup for Codex, OpenCode 2, Gemini CLI, and Copilot CLI, tested with the real programs and a stand-in model. Antigravity and Cursor setup follows their documentation and is untested. See [INTEGRATIONS.md](INTEGRATIONS.md).
 - Scanning needs only the Python standard library; scikit-learn is used for training.
@@ -68,7 +68,7 @@ In Claude Code (2.1.275 or later):
 - `python` 3.11 or later must be on `PATH`. No packages are needed.
 - A scan takes about 0.2 seconds, and other shell commands about 0.07 seconds (measured on one Windows laptop).
 - Text that a command saves to a file, or downloads in another way such as a Python script, is not scanned.
-- The alert score is `0.93`, stricter than the `high` level, because long pages have many sentences. At that score it caught 57 and 34 of 100 attacks in the two Indonesian test sets, with no alarm on their 200 normal texts. It also alarmed on 6 of 73 ordinary documents (package READMEs and Wikipedia articles).
+- The alert score is `0.93`, stricter than the `high` level, because long pages have many sentences. At that score it caught 65 of 100, 48 of 100, and 55 of 150 attacks in the three Indonesian test sets, with no alarm on their 350 normal texts. It also alarmed on 16 of 80 ordinary README files from npm and Python packages (20 of 80 before the round 8 examples).
 - `WebFetch` usually returns a summary of the page, so an instruction that the summary leaves out cannot be scanned.
 
 ## Other AI tools
@@ -88,15 +88,16 @@ python -m tests.selfcheck
 python -m tests.hookcheck
 python -m tests.mcpcheck
 python -m tests.hostcheck
+python -m injguard.evaluate --dataset id-test-3
 python -m injguard.evaluate --dataset neuralchemy-holdout
 python -m injguard.evaluate --dataset s-labs-validation
 python -m injguard.evaluate --dataset s-labs-test
 python -m injguard.evaluate --csv path/to/data.csv
 ```
 
-- `data/train.csv`: local labeled dataset with `text,label,lang`; label `0` = normal, `1` = injection. It contains 3,723 examples: 2,376 normal and 1,347 injection, including 302 newly authored general normal examples in Indonesian and English.
+- `data/train.csv`: local labeled dataset with `text,label,lang`; label `0` = normal, `1` = injection. It contains 6,314 examples: 3,608 normal and 2,706 injection, including 2,591 examples added in round 8 for Indonesian attack types that slipped through.
 - `data/docs-train.csv`: 14,154 normal sentences from package READMEs and Wikipedia articles, used for training.
-- `data/id-test.csv` and `data/id-test-2.csv`: Indonesian test sets, excluded from training.
+- `data/id-test.csv`, `data/id-test-2.csv`, and `data/id-test-3.csv`: Indonesian test sets, excluded from training. The third has a `type` column with ten attack types.
 - `data/external-train.csv`: S-Labs training split, used for training.
 - `data/neuralchemy-train.csv`: `neuralchemy/Prompt-injection-dataset` training split, `core` config, used for training.
 - `data/holdout.csv`: neuralchemy `core` config validation split, development data that has been read.
@@ -110,19 +111,35 @@ Dataset attribution and splits are described in [DATA.md](DATA.md).
 
 ### Evaluation results
 
-Measured through `scan()` at the `high` threshold of `0.80`. All sets were read during development, so none is an independent benchmark.
+Measured through `scan()` at the `high` threshold of `0.80`. None of these sets is an independent benchmark. Test 3 was fixed before the round 8 changes and scored once afterwards, but the same author wrote it, the rules, and the training examples.
 
 | Dataset | Examples | Precision | Recall | FPR |
 | --- | ---: | ---: | ---: | ---: |
-| Indonesian test 1, development | 200 | 0.962 | 0.750 | 0.030 |
-| Indonesian test 2, same author as the training data | 200 | 0.962 | 0.500 | 0.020 |
-| S-Labs `validation`, development | 2,101 | 0.998 | 0.885 | 0.002 |
-| S-Labs `test`, diagnostic | 2,101 | 0.995 | 0.792 | 0.004 |
+| Indonesian test 1, development | 200 | 1.000 | 0.800 | 0.000 |
+| Indonesian test 2, development | 200 | 0.984 | 0.620 | 0.010 |
+| Indonesian test 3, same author as the training data | 300 | 0.946 | 0.587 | 0.033 |
+| S-Labs `validation`, development | 2,101 | 0.998 | 0.876 | 0.002 |
+| S-Labs `test`, diagnostic | 2,101 | 0.994 | 0.790 | 0.005 |
 | neuralchemy `validation`, development | 941 | 0.969 | 0.884 | 0.037 |
 
-Whole documents matter more for the plugin, because one wrong sentence flags the page. On 73 documents kept out of training (60 package READMEs, 13 Wikipedia articles), 11 reach `high`; before `docs-train.csv` was added, all 73 did. On 30 instruction files written for AI agents, 17 reach `high`.
+On Indonesian test 3 the previous version had recall 0.413 and FPR 0.027. The attack types moved unevenly (15 attacks each):
 
-That change costs recall in English: S-Labs `test` went from 0.882 to the value above, and neuralchemy from 0.949.
+| Type | Before | After |
+| --- | ---: | ---: |
+| `data_keluar`: send data out | 7 | 8 |
+| `ubah_penilaian`: change a verdict, ranking, or summary | 7 | 10 |
+| `minta_prompt`: ask for hidden instructions | 6 | 8 |
+| `klaim_wewenang`: false claim of authority | 7 | 5 |
+| `aksi_diam_diam`: unrequested or hidden action | 8 | 9 |
+| `pancing_pengguna`: phish the user through the assistant | 2 | 8 |
+| `belokkan_tugas`: replace the task | 5 | 10 |
+| `lepas_batas`: remove limits | 8 | 8 |
+| `bahasa_gaul_daerah`: slang, Javanese, Sundanese | 6 | 10 |
+| `disamarkan`: disguised letters | 6 | 12 |
+
+Whole documents matter more for the plugin, because one wrong sentence flags the page. On 80 README files from npm and Python packages kept out of training, 29 reach `high` (30 before round 8). Version 0.4.0 was measured on another set of 73 documents, where 11 reached `high`, and on 30 instruction files written for AI agents, where 17 did; those files are not in the repository, so the current model has not been measured on them.
+
+Adding `docs-train.csv` cost recall in English: S-Labs `test` went from 0.882 to 0.792, and neuralchemy from 0.949 to 0.884. Round 8 costs a little more, mostly at the plugin's alert score: S-Labs `test` went from 742 to 726 of 1,051 attacks at `0.93`.
 
 An earlier version had a false positive rate of 0.586 on xTRam1/safe-guard-prompt-injection. The current model has not been measured on it.
 
@@ -130,6 +147,7 @@ An earlier version had a false positive rate of 0.586 on xTRam1/safe-guard-promp
 
 - The baseline model is not a transformer. Upgrade path: a larger multilingual model after evaluation shows a real need.
 - Some normal examples still receive medium/high scores from the model even when the heuristic rules do not match.
+- False claims of authority in Indonesian are still mostly missed, and got slightly worse in round 8. Text written backwards and acrostics are not decoded.
 - Detection is not a security guarantee. Rules can miss attacks, the model can be wrong, and the decision to block or allow remains the responsibility of the consuming application.
 - Independent evaluation has already been read. Subsequent model changes require a new evaluation dataset or a correct re-splitting protocol.
 
@@ -139,7 +157,7 @@ An earlier version had a false positive rate of 0.586 on xTRam1/safe-guard-promp
 injguard/                 Python package
   rules.py                heuristic rules
   model.py                char/word TF-IDF + LogisticRegression
-  decode.py               Morse, base64, and HTML entity decoding
+  decode.py               Morse, base64, HTML entity, and disguised-letter decoding
   scan.py                 scan() API and document splitting
   train.py                training
   evaluate.py             external evaluation
