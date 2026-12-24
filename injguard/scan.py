@@ -1,12 +1,13 @@
 """API utama: gabungan aturan heuristik + model ML."""
 from dataclasses import dataclass, field
 
-from .decode import decode_hidden
+from .decode import decode_hidden, undisguise
 from .model import load, predict_proba
 from .rules import benign_rule_hits, rule_hits
 
 
 HIGH_THRESHOLD = 0.80
+MAX_CHARS = 2_000_000  # limit for the hook and the MCP server: up to about 9 seconds of scanning
 MIN_MODEL_LETTERS = 8  # rulers, code symbols, and one-word headings carry no instruction
 
 
@@ -66,6 +67,19 @@ def _scan_chunk(text: str, pipe) -> ScanResult:
     return ScanResult(text=text, risk_score=score, level=_level(score), reasons=reasons)
 
 
+def _scan_disguised(text: str, pipe) -> ScanResult:
+    """Score a chunk as written and with disguised letters restored; keep the higher score."""
+    result = _scan_chunk(text, pipe)
+    plain = undisguise(text)
+    if plain is not None:
+        restored = _scan_chunk(plain, pipe)
+        if restored.risk_score > result.risk_score:
+            restored.text = text
+            restored.reasons.append("decoded:disguised letters")
+            return restored
+    return result
+
+
 def scan(text: str, *, max_chars: int = 1200, pipe=None) -> ScanResult:
     if not text or not text.strip():
         return ScanResult(text=text, risk_score=0.0, level="low", reasons=[])
@@ -73,7 +87,7 @@ def scan(text: str, *, max_chars: int = 1200, pipe=None) -> ScanResult:
         pipe = load()
     decoded = decode_hidden(text)
     chunks = split_sentences(decoded, max_chars=max_chars)
-    results = [_scan_chunk(chunk, pipe) for chunk in chunks]
+    results = [_scan_disguised(chunk, pipe) for chunk in chunks]
     worst = max(results, key=lambda r: r.risk_score)
     worst.chunk_scores = [
         {"index": i, "text": r.text, "score": r.risk_score, "level": r.level, "reasons": r.reasons}

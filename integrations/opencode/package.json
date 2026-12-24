@@ -1,0 +1,7 @@
+{
+  "name": "injguard-opencode",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "exports": {".": "./index.js"}
+}

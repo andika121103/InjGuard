@@ -16,4 +16,6 @@ jobs:
       - run: python -m injguard.train
       - run: python -m tests.selfcheck
       - run: python -m tests.hookcheck
+      - run: python -m tests.mcpcheck
+      - run: python -m tests.hostcheck
       - run: python -m pip wheel . --no-deps -w dist
