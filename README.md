@@ -56,7 +56,7 @@ Levels are determined by the score: `low` below 0.4, `medium` from 0.4 up to the
 
 ## Claude Code plugin
 
-The plugin scans the output of `WebFetch`, `WebSearch`, MCP tools, and shell downloads (`curl`, `wget`, `Invoke-WebRequest`, `Invoke-RestMethod`) after each call. When something looks like an injection, Claude and the user get a warning with the suspicious text. It never blocks, and if the scan fails it says so.
+The plugin scans the output of `WebFetch`, `WebSearch`, MCP tools, and shell downloads (`curl`, `wget`, `Invoke-WebRequest`, `Invoke-RestMethod`) after each call. When something looks like an injection, Claude gets a warning and the user sees the suspicious text. The text is not quoted to Claude, because that would repeat the attack. It never blocks, and if the scan fails it says so. Output above 2 million characters is scanned at both ends only, and the warning says that too.
 
 In Claude Code (2.1.275 or later):
 
