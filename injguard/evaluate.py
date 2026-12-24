@@ -15,6 +15,7 @@ from .scan import HIGH_THRESHOLD, scan
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DATASETS = {
     "neuralchemy-holdout": (DATA_DIR / "holdout.csv", "neuralchemy/Prompt-injection-dataset core validation, Apache-2.0"),
+    "id-test": (DATA_DIR / "id-test.csv", "InjGuard Indonesian test set, hand-written"),
     "s-labs-validation": (DATA_DIR / "external-validation.csv", "S-Labs/prompt-injection-dataset, MIT"),
     "s-labs-test": (DATA_DIR / "external-test.csv", "S-Labs/prompt-injection-dataset, MIT"),
 }

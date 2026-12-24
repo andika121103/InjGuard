@@ -21,6 +21,7 @@ EVALUATION_FILES = (
     "external-validation.csv",
     "external-test.csv",
     "holdout.csv",
+    "id-test.csv",
 )
 
 
