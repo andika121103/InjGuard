@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .venv/
 data/model.joblib
+dist/
+build/
+*.egg-info/

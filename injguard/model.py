@@ -1,11 +1,13 @@
 """Baseline ML: TF-IDF char n-gram + LogisticRegression. Cukup untuk MVP; upgrade path: transformer kecil."""
-import joblib
+from functools import lru_cache
 from pathlib import Path
+
+import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
-MODEL_PATH = Path(__file__).resolve().parent.parent / "data" / "model.joblib"
+MODEL_PATH = Path(__file__).resolve().parent / "data" / "model.joblib"
 
 
 def build() -> Pipeline:
@@ -20,9 +22,11 @@ def train(texts: list[str], labels: list[int]) -> Pipeline:
     pipe.fit(texts, labels)
     MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(pipe, MODEL_PATH)
+    load.cache_clear()
     return pipe
 
 
+@lru_cache(maxsize=1)
 def load() -> Pipeline | None:
     if MODEL_PATH.exists():
         return joblib.load(MODEL_PATH)

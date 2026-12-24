@@ -1,4 +1,7 @@
-"""CLI: python -m injguard "teks" | python -m injguard --file path"""
+"""CLI: injguard "teks" | python -m injguard --file path.
+
+Exit code: 0 = low, 1 = medium, 2 = high.
+"""
 import argparse
 import json
 import sys
@@ -24,13 +27,18 @@ def main(argv: list[str] | None = None) -> int:
 
     r = scan(text)
     if args.json:
-        print(json.dumps({"risk_score": r.risk_score, "level": r.level, "reasons": r.reasons}, ensure_ascii=False, indent=2))
+        print(json.dumps({
+            "risk_score": r.risk_score,
+            "level": r.level,
+            "reasons": r.reasons,
+            "chunk_scores": r.chunk_scores,
+        }, ensure_ascii=False, indent=2))
     else:
         bar = "#" * int(r.risk_score * 20)
         print(f"risk={r.risk_score:.2f} [{r.level}] {bar}")
         for why in r.reasons:
             print(f"  - {why}")
-    return 0
+    return {"low": 0, "medium": 1, "high": 2}[r.level]
 
 
 if __name__ == "__main__":
