@@ -14,6 +14,7 @@ The core rule is: **data is data, not commands**. InjGuard provides a risk score
 - Benign context adds an explanatory reason on low model scores only. It never caps the model score, and explicit attack rules take priority.
 - Morse, base64, HTML entities, and invisible characters are decoded before scanning.
 - A Claude Code plugin warns about suspicious web and MCP content and never blocks.
+- Also works with Codex, OpenCode, Antigravity, Gemini CLI, Copilot CLI, Cursor, and apps that start local MCP servers. See [INTEGRATIONS.md](INTEGRATIONS.md).
 - Scanning needs only the Python standard library; scikit-learn is used for training.
 - Auditable CLI and Python API results, including `chunk_scores`.
 - CLI exit codes: `0` = low, `1` = medium, `2` = high, `3` = file cannot be read.
@@ -70,12 +71,22 @@ In Claude Code (2.1.275 or later):
 - The alert score is `0.93`, stricter than the `high` level, because long pages have many sentences. At that score it caught 57 and 34 of 100 attacks in the two Indonesian test sets, with no alarm on their 200 normal texts. It also alarmed on 6 of 73 ordinary documents (package READMEs and Wikipedia articles).
 - `WebFetch` usually returns a summary of the page, so an instruction that the summary leaves out cannot be scanned.
 
+## Other AI tools
+
+[INTEGRATIONS.md](INTEGRATIONS.md) has the setup for each tool and says which were tested with the real program.
+
+- **Scans by itself:** Claude Code, Codex CLI, OpenCode, Antigravity, Gemini CLI, Copilot CLI, and Cursor.
+- **Only when the AI calls the tool (MCP):** ChatGPT desktop app, Claude Desktop, and other apps that start local MCP servers.
+- **Cannot connect:** ChatGPT and Gemini on the web or phone, because they cannot reach a program on your computer.
+
 ## Training and evaluation
 
 ```powershell
 python -m injguard.train
 python -m tests.selfcheck
 python -m tests.hookcheck
+python -m tests.mcpcheck
+python -m tests.hostcheck
 python -m injguard.evaluate --dataset neuralchemy-holdout
 python -m injguard.evaluate --dataset s-labs-validation
 python -m injguard.evaluate --dataset s-labs-test
@@ -132,8 +143,10 @@ injguard/                 Python package
   train.py                training
   evaluate.py             external evaluation
   cli.py                  CLI
+  mcp.py                  local MCP server
 data/                     local and external datasets
-hooks/                    Claude Code hook
+hooks/                    hook shared by all AI tools, MCP launcher
+integrations/opencode/    OpenCode plugin
 .claude-plugin/           plugin and marketplace manifests
 tests/                    assert-based tests
 pyproject.toml            pip package metadata

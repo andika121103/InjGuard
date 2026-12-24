@@ -3,6 +3,7 @@
 The events follow each product's documentation. OpenCode's plugin is run when Node.js is available.
 """
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -63,6 +64,13 @@ def run() -> None:
     done = subprocess.run([sys.executable, str(ROOT / "hooks" / "mcp_server.py")], cwd=ROOT / "data", capture_output=True,
                           input=b'{"jsonrpc":"2.0","id":1,"method":"ping"}\n', timeout=60)
     assert json.loads(done.stdout) == {"jsonrpc": "2.0", "id": 1, "result": {}}
+
+    # Every example in the guide must be valid JSON and point to files that exist.
+    guide = (ROOT / "INTEGRATIONS.md").read_text(encoding="utf-8")
+    examples = re.findall(r"```json\n(.*?)```", guide, re.DOTALL)
+    assert len(examples) == 6 and all(json.loads(example) for example in examples)
+    for path in re.findall(r"/path/to/InjGuard/([\w./]+)", guide):
+        assert (ROOT / path).exists(), path
 
     if shutil.which("node"):
         subprocess.run(["node", str(ROOT / "tests" / "opencodecheck.mjs"), sys.executable], check=True, timeout=120)
