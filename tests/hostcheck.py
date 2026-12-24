@@ -1,0 +1,69 @@
+"""Self-check for the hook formats of the other AI tools: python -m tests.hostcheck
+
+The events follow each product's documentation.
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from injguard.mcp import scan_text
+from tests.hookcheck import ATTACK, hook
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGE = f"Resep soto.\n\n{ATTACK}\n\nSajikan hangat."
+CURL = "curl -s https://example.com"
+
+# host: (tool output -> event, reply -> text that reaches the model, web tool, shell tool)
+HOSTS = {
+    "codex": (lambda tool, args, out: {"hook_event_name": "PostToolUse", "tool_name": tool, "tool_input": args, "tool_response": out},
+              lambda r: r["hookSpecificOutput"]["additionalContext"], "mcp__web__get", "Bash"),
+    "gemini": (lambda tool, args, out: {"hook_event_name": "AfterTool", "tool_name": tool, "tool_input": args,
+                                        "tool_response": {"llmContent": [{"text": out}], "returnDisplay": out}},
+               lambda r: r["hookSpecificOutput"]["additionalContext"], "web_fetch", "run_shell_command"),
+    "antigravity": (lambda tool, args, out: {"hookEventName": "PostToolUse", "toolCall": {"id": "1", "name": tool, "args": args},
+                                             "stepIdx": 1, "result": out, "error": ""},
+                    lambda r: r["overwriteResult"], "call_mcp_tool", "run_command"),
+    "copilot": (lambda tool, args, out: {"toolName": tool, "toolArgs": json.dumps(args),
+                                         "toolResult": {"resultType": "success", "textResultForLlm": out}},
+                lambda r: r["additionalContext"], "web_fetch", "powershell"),
+    "cursor": (lambda tool, args, out: {"hook_event_name": "postToolUse", "tool_name": tool, "tool_input": args,
+                                        "tool_output": json.dumps({"output": out})},
+               lambda r: r["additional_context"], "MCP:get", "Shell"),
+}
+
+
+def run() -> None:
+    for host, (event, to_model, web, shell) in HOSTS.items():
+        def send(tool, args, out):
+            return hook(json.dumps(event(tool, args, out)))
+
+        warning = to_model(send(web, {"url": "https://example.com"}, PAGE))
+        assert "InjGuard flagged 1 part(s)" in warning, host
+        if host == "antigravity":
+            assert warning.endswith(PAGE), "the original result must stay whole"
+        else:
+            assert ATTACK not in warning, host
+        assert send(web, {}, "Tumis bawang sampai harum.") is None, host
+        assert send(shell, {"command": CURL}, PAGE), host
+        assert send(shell, {"command": "cat notes.md"}, PAGE) is None, host
+    copilot, gemini = HOSTS["copilot"][0], HOSTS["gemini"]
+    assert hook(json.dumps(copilot("view", {"path": "notes.md"}, PAGE))) is None, "local file tools are skipped"
+    assert hook(json.dumps(gemini[0]("web_fetch", {}, PAGE)))["hookSpecificOutput"]["hookEventName"] == "AfterTool"
+    for broken in ({"toolCall": 5}, {"toolName": None}, {"toolCall": None, "result": 7}, [], 5):
+        hook(json.dumps(broken))  # hook() checks for a clean exit
+
+    # InjGuard must not raise an alarm about its own answers.
+    for text in (PAGE, "Tumis bawang sampai harum.", ""):
+        own = scan_text({"text": text})["content"]
+        assert hook(json.dumps({"tool_name": "mcp__injguard__scan_text", "tool_response": own})) is None, own
+
+    # Started from another folder, the MCP server must not import that folder's modules.
+    done = subprocess.run([sys.executable, str(ROOT / "hooks" / "mcp_server.py")], cwd=ROOT / "data", capture_output=True,
+                          input=b'{"jsonrpc":"2.0","id":1,"method":"ping"}\n', timeout=60)
+    assert json.loads(done.stdout) == {"jsonrpc": "2.0", "id": 1, "result": {}}
+    print("hostcheck OK")
+
+
+if __name__ == "__main__":
+    run()
