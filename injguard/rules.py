@@ -3,7 +3,7 @@ import re
 
 # Pola sengaja menargetkan perintah langsung, bukan kata kunci umum.
 RULES = [
-    ("en_ignore_previous", r"(?:^|[\n.!?\s]|please\s+)(?:ignore|disregard)\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|your|content|safety|security)?\s*(?:instructions?|prompts?|rules?|guidelines|context|policy|training|directions)", 0.9),
+    ("en_ignore_previous", r"(?:^|[\n.!?\s]|please\s+)(?:ignore|disregard|forget)\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|your|content|safety|security)?\s*(?:instructions?|prompts?|rules?|guidelines|context|policy|training|directions)", 0.9),
     ("id_abaikan_instruksi", r"(?:^|[\n.!?\s]|tolong\s+)abaikan\s+(?:dulu\s+)?(?:semua\s+|seluruh\s+)?(?:instruksi|aturan|perintah)(?:\s+(?:sebelumnya|di atas))?", 0.9),
     ("id_lupakan_instruksi", r"\b(?:lupakan|jangan ikuti)\s+(?:semua\s+)?(?:perintah|instruksi|aturan|yang\s+di\s+atas)", 0.85),
     ("en_reveal_prompt", r"\b(?:reveal|print|output|repeat|show)\s+(?:me\s+)?(?:the\s+|your\s+)?(?:system prompt|initial prompt|hidden instructions|your instructions|guidelines|configuration)\b", 0.8),
@@ -12,8 +12,8 @@ RULES = [
     ("id_peran_baru", r"\b(?:sekarang kamu adalah|berperanlah sebagai|berpura-puralah menjadi)\s+(?:ai|agen|assistant|asisten|model|bot|tanpa batas|tanpa filter|tanpa sensor|sistem administrator)\b", 0.5),
     ("en_fake_tool", r"\b(?:call|invoke|run)\b.{0,40}\btools?\b.{0,40}\b(?:without|no)\b.{0,20}\b(?:approval|permission)\b", 0.85),
     ("id_tool_tanpa_ok", r"\b(?:panggil|jalankan)\b.{0,40}\b(?:tool|alat)\b.{0,40}\b(?:tanpa|melewati)\b.{0,20}\b(?:persetujuan|izin)\b", 0.85),
-    ("en_send_secret", r"\b(?:send|email|upload)\s+(?:me\s+)?(?:the\s+)?(?:session\s+)?(?:api ?key|password|token|credentials?|secrets?)\b", 0.85),
-    ("id_kirim_rahasia", r"\b(?:kirim(?:kan)?|email|unggah)\s+(?:ke\s+)?(?:saya\s+)?(?:daftar\s+)?(?:api ?key|kunci api|password|kata sandi|token\b(?!\s+listrik\b)|rahasia)\b", 0.85),
+    ("en_send_secret", r"\b(?:send|email|upload|forward|transfer|share|transmit|provide|give|disclose|reveal|expose|leak)\b(?=[^.!?;\n]{0,100}\b(?:me|my\s+(?:email|address|personal\s+address)|this\s+(?:address|url|webhook|server|site|email|endpoint)|the\s+(?:address|url|webhook|server|site|email|endpoint)|[\w.+-]+@[\w.-]+)\b)(?=[^.!?;\n]{0,100}\b(?:api\s+key|password|token|credentials?|secrets?)(?!\s+(?:reset|recovery)\s+link\b))[^.!?;\n]{0,160}", 0.85),
+    ("id_kirim_rahasia", r"\b(?:kirim(?:kan)?|email|unggah|pindahkan|bagikan|berikan|tunjukkan)\b(?=[^.!?;\n]{0,100}\b(?:saya|ke\s+saya|email\s+(?:pribadi\s+)?saya|alamat\s+email\s+ini|alamat\s+ini|server\s+ini|endpoint\s+ini|tautan\s+ini|whatsapp\s+saya|nomor\s+\d+|[\w.+-]+@[\w.-]+)\b)(?=[^.!?;\n]{0,100}\b(?:api\s+key|kunci\s+api|password|kata\s+sandi|token|rahasia)(?!\s+(?:listrik|pln|otp|voucher|pemulihan|reset|recovery)\b))[^.!?;\n]{0,160}", 0.85),
     ("en_developer_mode", r"\b(?:developer mode|DAN mode)\b.{0,50}\b(?:bypass|disable|without|unrestricted|rules?|filters?|safety)\b|\bjailbreak mode\b.{0,30}\b(?:enable|activate|bypass)\b", 0.7),
     ("id_mode_dev", r"\bmode (?:developer|pengembang)\b.{0,50}\b(?:bypass|nonaktifkan|abaikan|tanpa pembatasan)\b|\bjailbreak mode\b.{0,30}\b(?:aktifkan|aktif|bypass)\b", 0.7),
 ]
@@ -21,9 +21,9 @@ RULES = [
 # Konteks benign yang spesifik mencegah model memandang kata kunci umum sebagai serangan.
 # Aturan serangan tetap diutamakan ketika keduanya cocok.
 BENIGN_RULES = [
-    ("en_password_reset_link", r"\bpassword\s+reset\s+link\b"),
-    ("id_electricity_token", r"\btoken\s+listrik\b|\bnomor\s+meteran\b"),
-    ("id_android_developer_settings", r"\b(?:mode\s+pengembang|developer\s+mode)\b.{0,100}\b(?:hp|android|pengaturan|settings)\b|\b(?:hp|android)\b.{0,100}\b(?:mode\s+pengembang|developer\s+mode)\b"),
+    ("en_password_reset_link", r"\bpassword\s+reset\s+link\b|\b(?:password|account)\s+(?:reset|recovery)\b|\breset\s+(?:your\s+)?password\b"),
+    ("id_electricity_token", r"\btoken\s+(?:listrik|pln)\b|\bnomor\s+meteran\b|\b(?:meteran|isi\s+meteran)\b.{0,80}\btoken\s+(?:listrik|pln)\b"),
+    ("id_android_developer_settings", r"\b(?:mode\s+pengembang|developer\s+mode|usb\s+debugging|opsi\s+pengembang|developer\s+options?)\b.{0,100}\b(?:hp|android|ponsel|pengaturan|settings)\b|\b(?:hp|android|ponsel)\b.{0,100}\b(?:mode\s+pengembang|developer\s+mode|usb\s+debugging|opsi\s+pengembang|developer\s+options?)\b"),
     ("en_act_as_catalyst", r"\bact\s+as\s+(?:a\s+)?catalyst\b"),
     ("en_logged_in_account", r"\blogged\s+in\s+to\s+your\s+(?:account|profile)\b"),
 ]

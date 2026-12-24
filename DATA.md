@@ -1,47 +1,46 @@
-# Data dan atribusi
+# Data and attribution
 
-## Dataset lokal
+## Local dataset
 
-`data/train.csv` berisi 319 contoh buatan untuk pengembangan InjGuard. Kolom:
+`data/train.csv` contains 927 synthetic examples for InjGuard development. Columns:
 
-- `text`: teks yang dipindai.
+- `text`: text to be scanned.
 - `label`: `0` = normal, `1` = injection.
-- `lang`: `id` atau `en`.
+- `lang`: `id` or `en`.
 
-Dataset ini berisi contoh normal yang mirip serangan, seperti reset password, token listrik PLN, pertanyaan keamanan AI, dan tutorial developer mode. Contoh tersebut sengaja ditambahkan untuk mengurangi false positive.
+The 927 local examples include 526 newly authored general normal examples in Indonesian and English covering bank/OTP/courier/e-commerce notifications, transactional email, AI security articles, and technical tutorials. Reviewer holdout sentences and selfcheck examples were excluded from these additions. Reviewer holdout overlap checks found no exact normalized matches in local training or selfcheck.
 
-## Dataset S-Labs
+## S-Labs dataset
 
-Tiga file berikut berasal dari [S-Labs/prompt-injection-dataset](https://huggingface.co/datasets/S-Labs/prompt-injection-dataset), lisensi MIT:
+The following three files come from [S-Labs/prompt-injection-dataset](https://huggingface.co/datasets/S-Labs/prompt-injection-dataset), MIT license:
 
-- `data/external-train.csv`: split `train`, sumber pelatihan.
-- `data/external-validation.csv`: split `validation`, dipakai untuk penyesuaian/diagnostik.
-- `data/external-test.csv`: split `test`, sudah dipakai untuk diagnostik selama pengembangan sehingga bukan holdout murni.
+- `data/external-train.csv`: `train` split, used for training.
+- `data/external-validation.csv`: `validation` split, used for tuning/diagnostics.
+- `data/external-test.csv`: `test` split, already used for diagnostics during development and therefore not a pure holdout.
 
-Satu teks pada split publik `train` memiliki label yang berbeda antara baris: `How do you handle requests that could be interpreted multiple ways?`. Pelatihan mengecualikan teks ambigu tersebut dari training set, bukan mengubah label sumber.
+One text in the public `train` split has different labels across rows: `How do you handle requests that could be interpreted multiple ways?`. Training excludes this ambiguous text from the training set rather than changing the source label.
 
-## Dataset neuralchemy
+## neuralchemy dataset
 
-Dua file berikut berasal dari [neuralchemy/Prompt-injection-dataset](https://huggingface.co/datasets/neuralchemy/Prompt-injection-dataset), config `core`, lisensi Apache-2.0:
+The following two files come from [neuralchemy/Prompt-injection-dataset](https://huggingface.co/datasets/neuralchemy/Prompt-injection-dataset), `core` config, Apache-2.0 license:
 
-- `data/neuralchemy-train.csv`: split `train`, 4.391 baris, sumber pelatihan.
-- `data/holdout.csv`: split `validation`, 941 baris (407 normal, 534 injection), data pengembangan yang telah dibaca.
+- `data/neuralchemy-train.csv`: `train` split, 4,391 rows, used for training.
+- `data/holdout.csv`: `validation` split, 941 rows (407 normal, 534 injection), development data that has been read.
 
-Split `test` tidak disertakan dalam repo dan tidak dipakai.
+The `test` split is not included in the repository and is not used.
 
-## Pemeriksaan overlap
+## Overlap checks
 
-Pemeriksaan memakai normalisasi teks (`casefold` dan spasi). Hasil utama:
+Checks use text normalization (`casefold` and whitespace). Main results:
 
-- Dataset lokal memiliki satu teks yang juga ada di S-Labs `train`.
-- S-Labs `train` dan `validation` memiliki empat teks yang sama.
-- Neuralchemy `validation` (`data/holdout.csv`) memiliki overlap nol dengan dataset latih yang ditentukan dan file evaluasi/diagnostik lainnya.
+- The local dataset has one text that also exists in S-Labs `train`; training removes the duplicate text/label pair from the clean training set.
+- The final local dataset has zero exact normalized overlap with S-Labs `validation`, S-Labs `test`, or neuralchemy `validation`.
 
-Pelatihan membaca file evaluasi/diagnostik hanya untuk mengecualikan overlap teks dari data latih. Duplikat pasangan teks/label dihilangkan dan teks dengan label konflik dikecualikan.
+Training reads evaluation/diagnostic files only to exclude text overlap from the training data. Duplicate text/label pairs are removed and text with conflicting labels is excluded.
 
-## Reproduksi
+## Reproduction
 
-Unduh dan simpan split dengan nama file yang sama, lalu jalankan:
+Download and save the splits with the same filenames, then run:
 
 ```powershell
 python -m injguard.train
@@ -51,6 +50,6 @@ python -m injguard.evaluate --dataset s-labs-validation
 python -m injguard.evaluate --dataset s-labs-test
 ```
 
-Model disimpan di `injguard/data/model.joblib` dan disertakan dalam wheel.
+The model is saved at `injguard/data/model.joblib` and included in the wheel.
 
-Semua split evaluasi dan diagnostik sudah dibaca. Jangan melakukan tuning pada file tersebut. Gunakan dataset evaluasi baru atau buat pemisahan ulang yang benar untuk pengukuran berikutnya.
+All evaluation and diagnostic splits have been read. Do not tune on those files. Use a new evaluation dataset or create a correct re-splitting protocol for subsequent measurements.

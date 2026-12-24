@@ -1,19 +1,23 @@
-"""Baseline ML: TF-IDF char n-gram + LogisticRegression. Cukup untuk MVP; upgrade path: transformer kecil."""
+"""Hybrid TF-IDF char/word n-gram + LogisticRegression."""
 from functools import lru_cache
 from pathlib import Path
 
 import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline
+from sklearn.pipeline import FeatureUnion, Pipeline
 
 MODEL_PATH = Path(__file__).resolve().parent / "data" / "model.joblib"
 
 
 def build() -> Pipeline:
+    features = FeatureUnion([
+        ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), min_df=1, lowercase=True)),
+        ("word", TfidfVectorizer(analyzer="word", ngram_range=(1, 2), min_df=1, lowercase=True)),
+    ])
     return Pipeline([
-        ("tfidf", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), min_df=1, lowercase=True)),
-        ("clf", LogisticRegression(max_iter=1000, C=4.0)),
+        ("tfidf", features),
+        ("clf", LogisticRegression(max_iter=1000, C=8.0, class_weight="balanced")),
     ])
 
 

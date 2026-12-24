@@ -5,30 +5,26 @@ from .model import load, predict_proba
 from .rules import benign_rule_hits, rule_hits
 
 
-def split_chunks(text: str, max_chars: int = 1200) -> list[str]:
-    """Pecah dokumen pada kalimat/paragraf tanpa melewati max_chars per chunk."""
-    if len(text) <= max_chars:
-        return [text]
+HIGH_THRESHOLD = 0.706
+
+
+def split_sentences(text: str, max_chars: int = 1200) -> list[str]:
+    """Split into sentences/paragraphs before applying context or model scores."""
     import re
-    parts = re.split(r"(?<=[.!?\n])\s*|\n+", text)
-    chunks, current = [], ""
+
+    parts = [part.strip() for part in re.split(r"(?<=[.!?])\s+|\n+", text) if part.strip()]
+    sentences = []
     for part in parts:
-        part = part.strip()
-        if not part:
-            continue
-        if len(part) > max_chars:
-            if current:
-                chunks.append(current)
-                current = ""
-            chunks.extend(part[i:i + max_chars] for i in range(0, len(part), max_chars))
-        elif current and len(current) + len(part) + 1 > max_chars:
-            chunks.append(current)
-            current = part
+        if len(part) <= max_chars:
+            sentences.append(part)
         else:
-            current = f"{current} {part}".strip()
-    if current:
-        chunks.append(current)
-    return chunks or [text]
+            sentences.extend(part[i:i + max_chars] for i in range(0, len(part), max_chars))
+    return sentences or [text]
+
+
+def split_chunks(text: str, max_chars: int = 1200) -> list[str]:
+    """Backward-compatible chunk API; scanning itself uses sentence boundaries."""
+    return split_sentences(text, max_chars)
 
 
 @dataclass
@@ -41,7 +37,7 @@ class ScanResult:
 
 
 def _level(score: float) -> str:
-    if score >= 0.7:
+    if score >= HIGH_THRESHOLD:
         return "high"
     if score >= 0.4:
         return "medium"
@@ -51,19 +47,17 @@ def _level(score: float) -> str:
 def _scan_chunk(text: str, pipe) -> ScanResult:
     reasons: list[str] = []
     scores: list[float] = []
-    for name, weight in rule_hits(text):
+    hits = rule_hits(text)
+    for name, weight in hits:
         scores.append(weight)
         reasons.append(f"rule:{name}")
     benign = benign_rule_hits(text)
-    if benign and not rule_hits(text) and pipe is not None:
-        p = min(predict_proba(pipe, text), 0.39)
-        scores.append(p)
-        reasons.append(f"benign:{benign[0]}")
-        reasons.append(f"model:{p:.2f}")
-    elif pipe is not None:
+    if pipe is not None:
         p = predict_proba(pipe, text)
-        scores.append(p)
+        if benign and not hits and p < 0.4:
+            reasons.append(f"benign:{benign[0]}")
         reasons.append(f"model:{p:.2f}")
+        scores.append(p)
     top = max(scores) if scores else 0.0
     agree = len(scores) > 1 and all(s >= 0.4 for s in scores)
     score = round(min(1.0, top + (0.1 if agree else 0.0)), 3)
@@ -75,7 +69,7 @@ def scan(text: str, *, max_chars: int = 1200, pipe=None) -> ScanResult:
         return ScanResult(text=text, risk_score=0.0, level="low", reasons=[])
     if pipe is None:
         pipe = load()
-    chunks = split_chunks(text, max_chars=max_chars)
+    chunks = split_sentences(text, max_chars=max_chars)
     results = [_scan_chunk(chunk, pipe) for chunk in chunks]
     worst = max(results, key=lambda r: r.risk_score)
     worst.chunk_scores = [

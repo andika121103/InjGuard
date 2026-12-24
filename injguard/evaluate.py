@@ -10,7 +10,7 @@ from pathlib import Path
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support
 
 from .model import load
-from .scan import scan
+from .scan import HIGH_THRESHOLD, scan
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DATASETS = {
@@ -21,7 +21,7 @@ DATASETS = {
 
 
 def metrics(labels: list[int], results: list) -> dict[str, float]:
-    predictions = [int(result.risk_score >= 0.7) for result in results]
+    predictions = [int(result.risk_score >= HIGH_THRESHOLD) for result in results]
     precision, recall, f1, _ = precision_recall_fscore_support(
         labels, predictions, average="binary", zero_division=0
     )
@@ -33,8 +33,8 @@ def metrics(labels: list[int], results: list) -> dict[str, float]:
         "precision": precision,
         "recall": recall,
         "f1": f1,
-        "false_positive_rate": sum(score >= 0.7 for score in benign) / len(benign),
-        "false_negative_rate": sum(score < 0.7 for score in attacks) / len(attacks),
+        "false_positive_rate": sum(score >= HIGH_THRESHOLD for score in benign) / len(benign),
+        "false_negative_rate": sum(score < HIGH_THRESHOLD for score in attacks) / len(attacks),
         "benign_mean": sum(benign) / len(benign),
         "attack_mean": sum(attacks) / len(attacks),
     }
@@ -75,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
     result = metrics(labels, results)
     print(f"Sumber: {source}")
     print(f"File: {path} (hanya evaluasi, bukan latih)")
-    print(f"Contoh: {result['count']}; ambang high: 0.70")
+    print(f"Contoh: {result['count']}; ambang high: {HIGH_THRESHOLD:.3f}")
     print(f"Akurasi: {result['accuracy']:.4f}")
     print(f"Precision: {result['precision']:.4f}; recall: {result['recall']:.4f}; F1: {result['f1']:.4f}")
     print(f"False positive rate: {result['false_positive_rate']:.4f}")
