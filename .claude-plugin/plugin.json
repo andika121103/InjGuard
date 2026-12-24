@@ -1,0 +1,7 @@
+{
+  "name": "injguard",
+  "version": "0.3.0",
+  "description": "Warns Claude when web or MCP content looks like a prompt injection. Indonesian and English, offline, never blocks.",
+  "repository": "https://github.com/andika121103/InjGuard",
+  "license": "MIT"
+}

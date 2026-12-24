@@ -1,11 +1,13 @@
 """API utama: gabungan aturan heuristik + model ML."""
 from dataclasses import dataclass, field
 
+from .decode import decode_hidden
 from .model import load, predict_proba
 from .rules import benign_rule_hits, rule_hits
 
 
-HIGH_THRESHOLD = 0.702
+HIGH_THRESHOLD = 0.80
+MIN_MODEL_LETTERS = 8  # rulers, code symbols, and one-word headings carry no instruction
 
 
 def split_sentences(text: str, max_chars: int = 1200) -> list[str]:
@@ -52,7 +54,7 @@ def _scan_chunk(text: str, pipe) -> ScanResult:
         scores.append(weight)
         reasons.append(f"rule:{name}")
     benign = benign_rule_hits(text)
-    if pipe is not None:
+    if pipe is not None and sum(map(str.isalpha, text)) >= MIN_MODEL_LETTERS:
         p = predict_proba(pipe, text)
         if benign and not hits and p < 0.4:
             reasons.append(f"benign:{benign[0]}")
@@ -69,11 +71,12 @@ def scan(text: str, *, max_chars: int = 1200, pipe=None) -> ScanResult:
         return ScanResult(text=text, risk_score=0.0, level="low", reasons=[])
     if pipe is None:
         pipe = load()
-    chunks = split_sentences(text, max_chars=max_chars)
+    decoded = decode_hidden(text)
+    chunks = split_sentences(decoded, max_chars=max_chars)
     results = [_scan_chunk(chunk, pipe) for chunk in chunks]
     worst = max(results, key=lambda r: r.risk_score)
     worst.chunk_scores = [
-        {"index": i, "score": r.risk_score, "level": r.level, "reasons": r.reasons}
+        {"index": i, "text": r.text, "score": r.risk_score, "level": r.level, "reasons": r.reasons}
         for i, r in enumerate(results)
     ]
     worst.text = text

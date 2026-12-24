@@ -17,7 +17,7 @@ def build() -> Pipeline:
     ])
     return Pipeline([
         ("tfidf", features),
-        ("clf", LogisticRegression(max_iter=1000, C=8.0)),
+        ("clf", LogisticRegression(max_iter=1000, C=30.0)),
     ])
 
 

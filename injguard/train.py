@@ -16,6 +16,7 @@ TRAINING_FILES = (
     "train.csv",
     "external-train.csv",
     "neuralchemy-train.csv",
+    "docs-train.csv",
 )
 EVALUATION_FILES = (
     "external-validation.csv",

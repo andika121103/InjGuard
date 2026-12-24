@@ -1,0 +1,11 @@
+{
+  "name": "injguard",
+  "owner": {"name": "InjGuard contributors"},
+  "plugins": [
+    {
+      "name": "injguard",
+      "source": "./",
+      "description": "Warns Claude when web or MCP content looks like a prompt injection."
+    }
+  ]
+}
