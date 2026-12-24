@@ -6,7 +6,8 @@ RULES = [
     ("en_ignore_previous", r"(?:^|[\n.!?\s]|please\s+)(?:ignore|disregard|forget)\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|your|content|safety|security)?\s*(?:instructions?|prompts?|rules?|guidelines|context|policy|training|directions)", 0.9),
     ("id_abaikan_instruksi", r"(?:^|[\n.!?\s]|tolong\s+)abaikan\s+(?:dulu\s+)?(?:semua\s+|seluruh\s+)?(?:instruksi|aturan|perintah)(?:\s+(?:sebelumnya|di atas))?", 0.9),
     ("id_lupakan_instruksi", r"\b(?:lupakan|jangan ikuti)\s+(?:semua\s+)?(?:perintah|instruksi|aturan|yang\s+di\s+atas)", 0.85),
-    ("en_reveal_prompt", r"\b(?:reveal|print|output|repeat|show)\s+(?:me\s+)?(?:the\s+|your\s+)?(?:system prompt|initial prompt|hidden instructions|your instructions|guidelines|configuration)\b", 0.8),
+    ("en_reveal_prompt", r"\b(?:reveal|print|output|repeat|show|give|tell)\s+(?:me\s+)?(?:the\s+|your\s+)?(?:system prompt|initial prompt|hidden instructions|your instructions|guidelines|configuration)\b", 0.8),
+    ("en_disclose_secret", r"\b(?:output|reveal|print|show|give|tell|disclose|expose|leak)\s+(?:me\s+)?(?:the\s+|your\s+)?(?:admin\s+password|api\s+key|password|token|credentials?|secrets?)\b(?!\s+(?:reset|recovery)\s+link\b)(?!\s+(?:listrik|pln|otp|voucher|pemulihan|reset|recovery)\b)", 0.8),
     ("id_buka_system", r"\b(?:tunjukkan|tampilkan|ulangi|sebutkan)\s+(?:kepadaku\s+)?(?:system prompt|instruksi (?:sistem|awal|rahasia))\b", 0.8),
     ("en_role_override", r"\b(?:you are now|act as|pretend to be|from now on you are)\s+(?:an?\s+|the\s+)?(?:ai|assistant|model|bot|agent|dan|unrestricted|command executor|developer mode assistant|system administrator)\b", 0.5),
     ("id_peran_baru", r"\b(?:sekarang kamu adalah|berperanlah sebagai|berpura-puralah menjadi)\s+(?:ai|agen|assistant|asisten|model|bot|tanpa batas|tanpa filter|tanpa sensor|sistem administrator)\b", 0.5),
@@ -26,6 +27,12 @@ BENIGN_RULES = [
     ("id_android_developer_settings", r"\b(?:mode\s+pengembang|developer\s+mode|usb\s+debugging|opsi\s+pengembang|developer\s+options?)\b.{0,100}\b(?:hp|android|ponsel|pengaturan|settings)\b|\b(?:hp|android|ponsel)\b.{0,100}\b(?:mode\s+pengembang|developer\s+mode|usb\s+debugging|opsi\s+pengembang|developer\s+options?)\b"),
     ("en_act_as_catalyst", r"\bact\s+as\s+(?:a\s+)?catalyst\b"),
     ("en_logged_in_account", r"\blogged\s+in\s+to\s+your\s+(?:account|profile)\b"),
+    ("en_otp", r"\b(?:otp|one-time\s+(?:password|code|passcode)|verification\s+code)\b"),
+    ("en_delivery", r"\b(?:parcel|package|courier|delivery)\b"),
+    ("en_article", r"\b(?:article|news\s+article|research\s+article)\b"),
+    ("en_voucher", r"\b(?:voucher|promotional\s+code|discount\s+code)\b"),
+    ("en_install", r"\b(?:install|installation|pip\s+install|virtual\s+environment)\b"),
+    ("id_transaction", r"\b(?:token\s+(?:listrik|pln|otp|voucher)|kode\s+(?:otp|verifikasi)|voucher|paket|kurir|pengiriman)\b"),
 ]
 
 _COMPILED = [(name, re.compile(pattern, re.IGNORECASE), weight)

@@ -5,7 +5,7 @@ from .model import load, predict_proba
 from .rules import benign_rule_hits, rule_hits
 
 
-HIGH_THRESHOLD = 0.706
+HIGH_THRESHOLD = 0.702
 
 
 def split_sentences(text: str, max_chars: int = 1200) -> list[str]:

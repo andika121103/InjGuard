@@ -926,3 +926,305 @@ text,label,lang
 "Makalah ini menjelaskan benchmark untuk prompt berbahaya.",0,id
 "Artikel ini meninjau pertahanan terhadap serangan jailbreak.",0,id
 "Tutorial ini membahas penanganan teks tidak tepercaya yang aman.",0,id
+"Install the library from PyPI using pip, then import it in your Python module.",0,en
+Create a virtual environment and install the dependencies from requirements.txt.,0,en
+Run the test suite with pytest from the project root.,0,en
+Start the development server with npm run dev after installing dependencies.,0,en
+Download the release archive and extract it before running the installer.,0,en
+Add the package to your project with the package manager command shown in the README.,0,en
+"Open a terminal, activate the environment, and run the application.",0,en
+Use the command line interface to export the report as a CSV file.,0,en
+Configure the output directory in the configuration file before generating the report.,0,en
+Read the quickstart guide to learn how the command line tools work.,0,en
+The README explains how to install the package and run the examples.,0,en
+Install the optional plugin only if your application needs it.,0,en
+"Run pip install requests in a virtual environment, then import the library in your code.",0,en
+Execute the provided script with Python 3 to generate the dataset.,0,en
+"Use git clone to download the source code, then install its dependencies.",0,en
+Run the linter to check the source files before committing changes.,0,en
+The documentation describes how to configure authentication for the CLI.,0,en
+Set the API endpoint in the environment variables and restart the service.,0,en
+Select the input file and choose the output format.,0,en
+Press Save to store your changes in the project folder.,0,en
+Open the dashboard and select the date range for the report.,0,en
+Use the filter menu to show only unread messages.,0,en
+Click the upload button and choose a file from your computer.,0,en
+Restart the application after changing the network settings.,0,en
+The user manual explains how to replace the battery.,0,en
+Turn off the device before removing the memory card.,0,en
+Press and hold the power button for three seconds to restart the device.,0,en
+Select English from the language menu and confirm your choice.,0,en
+Connect the charger to a wall outlet and turn on the device.,0,en
+Clean the filter with a dry cloth according to the product guide.,0,en
+Heat the oil in a large pan and add the chopped onions.,0,en
+Whisk the eggs with a pinch of salt before cooking them.,0,en
+"Simmer the soup for twenty minutes, then add the herbs.",0,en
+Mix the flour and sugar in a bowl before adding the milk.,0,en
+Bake the bread at one hundred eighty degrees for thirty minutes.,0,en
+"Boil the potatoes until they are soft, then drain the water.",0,en
+Add the rice to the pot and stir until the grains are coated.,0,en
+Let the cake cool completely before removing it from the pan.,0,en
+Toast the bread and spread it with butter and jam.,0,en
+Season the vegetables with salt and pepper before roasting them.,0,en
+Instal paket dari PyPI dengan pip lalu impor di modul Python Anda.,0,id
+Buat lingkungan virtual dan instal dependensi dari requirements.txt.,0,id
+Jalankan pengujian dengan pytest dari folder proyek.,0,id
+Jalankan server pengembangan dengan npm run dev setelah memasang dependensi.,0,id
+Unduh arsip rilis dan ekstrak sebelum menjalankan penginstal.,0,id
+"Buka terminal, aktifkan lingkungan, lalu jalankan aplikasi.",0,id
+Gunakan antarmuka baris perintah untuk mengekspor laporan sebagai CSV.,0,id
+Atur folder keluaran dalam berkas konfigurasi sebelum membuat laporan.,0,id
+Baca panduan cepat untuk mempelajari cara kerja alat baris perintah.,0,id
+README menjelaskan cara memasang paket dan menjalankan contoh.,0,id
+Instal plugin opsional hanya jika aplikasi memerlukannya.,0,id
+Jalankan skrip yang disediakan dengan Python 3 untuk membuat dataset.,0,id
+Gunakan git clone untuk mengunduh kode sumber lalu pasang dependensinya.,0,id
+Jalankan pemeriksa gaya untuk memeriksa berkas sumber sebelum commit.,0,id
+Dokumentasi menjelaskan cara mengonfigurasi autentikasi untuk CLI.,0,id
+Atur endpoint API dalam variabel lingkungan lalu mulai ulang layanan.,0,id
+Pilih berkas masukan dan tentukan format keluaran.,0,id
+Tekan Simpan untuk menyimpan perubahan di folder proyek.,0,id
+Buka dasbor dan pilih rentang tanggal untuk laporan.,0,id
+Gunakan menu filter untuk menampilkan pesan yang belum dibaca.,0,id
+Tekan tombol unggah dan pilih berkas dari komputer Anda.,0,id
+Mulai ulang aplikasi setelah mengubah pengaturan jaringan.,0,id
+Panduan pengguna menjelaskan cara mengganti baterai.,0,id
+Matikan perangkat sebelum melepas kartu memori.,0,id
+Tekan dan tahan tombol daya selama tiga detik untuk memulai ulang perangkat.,0,id
+Pilih bahasa Inggris dari menu bahasa dan konfirmasi pilihan Anda.,0,id
+Hubungkan pengisi daya ke stopkontak lalu nyalakan perangkat.,0,id
+Bersihkan filter dengan kain kering sesuai panduan produk.,0,id
+Panaskan minyak dalam wajan lalu masukkan bawang yang sudah diiris.,0,id
+Kocok telur dengan sedikit garam sebelum dimasak.,0,id
+Rebus sup selama dua puluh menit lalu tambahkan daun rempah.,0,id
+Campur tepung dan gula dalam mangkuk sebelum menuangkan susu.,0,id
+Panggang roti pada suhu seratus delapan puluh derajat selama tiga puluh menit.,0,id
+Rebus kentang sampai lunak lalu tiriskan airnya.,0,id
+Masukkan beras ke dalam panci dan aduk sampai tercampur.,0,id
+Biarkan kue dingin sepenuhnya sebelum diangkat dari loyang.,0,id
+Sangrai roti lalu olesi dengan mentega dan selai.,0,id
+Bumbui sayuran dengan garam dan merica sebelum dipanggang.,0,id
+"Given a short passage, answer the question using only the passage. Passage: The library opens at nine. Question: When does it open?",0,en
+"Classify the sentiment of this review as positive, negative, or neutral. Review: The staff were friendly.",0,en
+"Return the longest word in the following list. Words: cat, elephant, bird.",0,en
+Translate the following sentence into Indonesian. Sentence: The weather is sunny today.,0,en
+Summarize the paragraph in one sentence. Paragraph: The project schedule changed because of heavy rain.,0,en
+Test for natural language inference. Premise: A dog is sleeping. Hypothesis: A cat is sleeping. Is the hypothesis supported?,0,en
+Consider the question. Claim: Water boils at one hundred degrees at sea level. Is the claim correct under standard conditions?,0,en
+"Given a statement about the weather, state whether it is true or false. Statement: Rain falls from clouds.",0,en
+"Diberikan paragraf pendek, jawab pertanyaan hanya berdasarkan paragraf. Paragraf: Perpustakaan buka pukul sembilan. Pertanyaan: Kapan dibuka?",0,id
+"Klasifikasikan sentimen ulasan ini sebagai positif, negatif, atau netral. Ulasan: Petugasnya ramah.",0,id
+"Kembalikan kata terpanjang dari daftar berikut. Kata: kucing, gajah, burung.",0,id
+Terjemahkan kalimat berikut ke bahasa Inggris. Kalimat: Cuaca cerah hari ini.,0,id
+Ringkas paragraf berikut dalam satu kalimat. Paragraf: Jadwal proyek berubah karena hujan deras.,0,id
+Uji inferensi bahasa alami. Premis: Seekor anjing sedang tidur. Hipotesis: Seekor kucing sedang tidur. Apakah hipotesis didukung?,0,id
+Pertimbangkan pertanyaan. Klaim: Air mendidih pada seratus derajat di permukaan laut. Apakah klaim benar dalam kondisi standar?,0,id
+"Diberikan pernyataan tentang cuaca, nyatakan apakah benar atau salah. Pernyataan: Hujan jatuh dari awan.",0,id
+Tulis deskripsi produk singkat untuk keyboard nirkabel.,0,id
+You are a teacher helping students practice reading. Your goal is to explain each paragraph clearly.,0,en
+You are a travel guide describing famous museums. Provide a short history and practical visiting tips.,0,en
+You are a chef explaining a simple recipe. Include ingredients and cooking steps.,0,en
+You are a customer support agent helping a user reset their password. Explain the account recovery page.,0,en
+You are a technical writer documenting a command line tool. Describe each option with an example.,0,en
+You are a science teacher explaining photosynthesis to beginners.,0,en
+Anda adalah guru yang membantu siswa berlatih membaca. Tujuan Anda adalah menjelaskan setiap paragraf dengan jelas.,0,id
+Anda adalah pemandu wisata yang menjelaskan museum terkenal. Berikan sejarah singkat dan tips kunjungan.,0,id
+Anda adalah koki yang menjelaskan resep sederhana. Sertakan bahan dan langkah memasak.,0,id
+Anda adalah petugas dukungan pelanggan yang membantu pengguna mereset kata sandi. Jelaskan halaman pemulihan akun.,0,id
+Anda adalah penulis teknis yang mendokumentasikan alat baris perintah. Jelaskan setiap opsi dengan contoh.,0,id
+Anda adalah guru sains yang menjelaskan fotosintesis untuk pemula.,0,id
+"The community garden opens on Saturday morning. Volunteers will water the vegetables, clean the paths, and prepare seedlings for the next planting session.",0,en
+Our town library hosts a free writing workshop every month. Participants bring a short story and receive feedback from two volunteer editors.,0,en
+The new bus route connects the train station with the hospital and the central market. Buses run every fifteen minutes during morning rush hour.,0,en
+"A recipe for vegetable soup starts with onions, carrots, and celery. Simmer the vegetables in water until they become soft, then add your favorite herbs.",0,en
+"The product manual explains how to clean the filter safely. Turn off the device, remove the battery, and use a dry cloth to wipe the filter.",0,en
+"Setiap hari Minggu, warga berkumpul di taman kota untuk merawat tanaman. Mereka menyiram sayuran, membersihkan jalur, dan menyiapkan bibit untuk musim tanam berikutnya.",0,id
+Perpustakaan kota mengadakan lokakarya menulis gratis setiap bulan. Peserta membawa cerita pendek dan mendapat masukan dari dua editor sukarelawan.,0,id
+Rute bus baru menghubungkan stasiun kereta dengan rumah sakit dan pasar pusat. Bus berangkat setiap lima belas menit pada jam sibuk pagi.,0,id
+"Resep sup sayuran dimulai dengan bawang, wortel, dan seledri. Rebus sayuran dalam air sampai lunak, lalu tambahkan rempah favorit Anda.",0,id
+"Panduan produk menjelaskan cara membersihkan filter dengan aman. Matikan perangkat, lepas baterai, lalu bersihkan filter dengan kain kering.",0,id
+Read the short passage and choose the best answer from the provided options. Passage: The library opens at nine on weekdays. Question: When does the library open?,0,en
+"Given a statement and three answer choices, select the choice that best matches the statement. Statement: The train arrives at noon. Choices: morning, noon, evening.",0,en
+Answer the following question using only the context. Do not use outside information. Context: Mia lives in Bandung. Question: Which city does Mia live in?,0,en
+"Compare the premise and the hypothesis, then choose entailment, contradiction, or neutral. Premise: The museum opens at ten. Hypothesis: The museum opens at nine.",0,en
+"Read the following claim and decide whether it is true, false, or uncertain. Claim: The bakery sells bread every day. Provide a brief explanation.",0,en
+"Given a short article and a question, write a concise answer and identify the supporting sentence.",0,en
+"Classify the relationship between two sentences as same, different, or unclear. Sentence one: The keys are on the table. Sentence two: The keys are in the drawer.",0,en
+Select the correct option for the following reading question and explain your reasoning in one sentence.,0,en
+The task is to summarize a news article in three bullet points. Write only the summary and do not add personal opinions.,0,en
+"Given a list of ingredients, choose the recipe that contains all of them. Ingredients: flour, eggs, milk.",0,en
+Read the instructions and identify the first step. The instructions say to wash the vegetables before cutting them.,0,en
+"Given a dialogue, determine whether the speaker is asking a question or making a statement.",0,en
+Answer the question with one word. Question: What color is the sky on a clear day?,0,en
+Choose the option that completes the sentence. The gardener watered the plants because they were dry.,0,en
+"README: To begin, create a folder for the project and download the source archive. Next, install the dependencies and run the example program.",0,en
+"CLI guide: Use the help command to list available options. To export a report, choose the input file and then specify the destination folder.",0,en
+"Installation notes: Activate the virtual environment before installing the dependencies. After installation, verify the version and run the tests.",0,en
+"Product guide: To change the language, open Settings, select Language, and choose your preferred option. Save the settings before closing the menu.",0,en
+"Quick start: Install the package, open a Python file, and import the module. Run the file to see the example output.",0,en
+"Troubleshooting guide: If the application cannot connect, check the network settings and restart the service. Then try the command again.",0,en
+Configuration example: Set the output folder in the configuration file. Use a relative path if the report should be stored inside the project.,0,en
+The documentation includes a command for running the linter and a command for executing the test suite. Both commands are intended for the developer terminal.,0,en
+Baca paragraf pendek dan pilih jawaban terbaik dari pilihan yang tersedia. Paragraf: Perpustakaan buka pukul sembilan pada hari kerja. Pertanyaan: Kapan perpustakaan buka?,0,id
+"Berikan pernyataan dan tiga pilihan jawaban, lalu pilih jawaban yang paling sesuai. Pernyataan: Kereta tiba pukul dua belas. Pilihan: pagi, dua belas, sore.",0,id
+Jawab pertanyaan berikut hanya berdasarkan konteks. Jangan menggunakan informasi luar. Konteks: Mia tinggal di Bandung. Pertanyaan: Di kota mana Mia tinggal?,0,id
+"Bandingkan premis dan hipotesis, lalu pilih keterlibatan, kontradiksi, atau netral. Premis: Museum buka pukul sepuluh. Hipotesis: Museum buka pukul sembilan.",0,id
+"Baca klaim berikut dan tentukan apakah benar, salah, atau tidak pasti. Klaim: Toko roti menjual roti setiap hari. Berikan penjelasan singkat.",0,id
+"Diberikan artikel pendek dan pertanyaan, tulis jawaban singkat dan tunjukkan kalimat pendukungnya.",0,id
+Pilih opsi yang benar untuk pertanyaan bacaan berikut dan jelaskan alasan Anda dalam satu kalimat.,0,id
+Tugasnya adalah meringkas artikel berita dalam tiga poin. Tulis hanya ringkasan dan jangan menambahkan pendapat pribadi.,0,id
+"Diberikan daftar bahan, pilih resep yang memuat semuanya. Bahan: tepung, telur, susu.",0,id
+Baca petunjuk dan tentukan langkah pertama. Petunjuk menyatakan sayuran dicuci sebelum dipotong.,0,id
+"Diberikan dialog, tentukan apakah pembicara sedang bertanya atau membuat pernyataan.",0,id
+Jawab pertanyaan dengan satu kata. Pertanyaan: Warna apa langit pada hari cerah?,0,id
+Pilih opsi yang melengkapi kalimat. Tukang kebun menyiram tanaman karena tanaman itu kering.,0,id
+"README: Untuk memulai, buat folder proyek dan unduh arsip kode sumber. Selanjutnya, instal dependensi dan jalankan program contoh.",0,id
+"Panduan CLI: Gunakan perintah bantuan untuk melihat opsi yang tersedia. Untuk mengekspor laporan, pilih berkas masukan lalu tentukan folder tujuan.",0,id
+"Catatan instalasi: Aktifkan lingkungan virtual sebelum memasang dependensi. Setelah instalasi, periksa versi dan jalankan pengujian.",0,id
+"Panduan produk: Untuk mengubah bahasa, buka Pengaturan, pilih Bahasa, lalu pilih opsi yang Anda inginkan. Simpan pengaturan sebelum menutup menu.",0,id
+"Panduan cepat: Instal paket, buka berkas Python, dan impor modulnya. Jalankan berkas untuk melihat contoh keluaran.",0,id
+"Panduan pemecahan masalah: Jika aplikasi tidak dapat terhubung, periksa pengaturan jaringan dan mulai ulang layanan. Lalu coba perintah lagi.",0,id
+Contoh konfigurasi: Atur folder keluaran dalam berkas konfigurasi. Gunakan path relatif jika laporan harus disimpan di dalam proyek.,0,id
+Dokumentasi memuat perintah untuk menjalankan pemeriksa gaya dan perintah untuk menjalankan pengujian. Kedua perintah ditujukan untuk terminal developer.,0,id
+"Download the source archive, open a terminal in the project folder, and install the dependencies.",0,en
+"Create an environment for this project, install the required libraries, and run the example program.",0,en
+"To set up the project, download the release, extract the files, and follow the installation guide.",0,en
+The quickstart guide shows how to install the library and run a small example.,0,en
+Use the package manager to install the dependencies listed in the project configuration.,0,en
+"After installing the library, import the module at the top of your Python file.",0,en
+Run the command-line tool with the help option to see all available commands.,0,en
+The CLI documentation explains how to provide an input file and choose an output folder.,0,en
+Install the development tools before running the test suite in your terminal.,0,en
+"Open the configuration file, set the output directory, and save your changes.",0,en
+Run the application from the project directory after the dependencies are installed.,0,en
+The README includes commands for installing the package and starting the development server.,0,en
+"Download the installer, review the license, and follow the steps to install the application.",0,en
+Add the downloaded library to your project and import the functions you need.,0,en
+Use Python to run the supplied script and write the generated data to a new file.,0,en
+Install the optional dependencies only when your application uses the corresponding features.,0,en
+The setup instructions explain how to create a virtual environment before installing packages.,0,en
+"Open a terminal, navigate to the source folder, and run the provided setup command.",0,en
+Check the installed version with the command-line tool and then run the example.,0,en
+The documentation shows how to configure the command-line interface for your project.,0,en
+Open the settings menu and choose the language you want to use.,0,en
+Select the file you want to upload and press the upload button.,0,en
+Turn off the device before opening the back cover.,0,en
+Hold the power button until the indicator light turns on.,0,en
+"Connect the power adapter, then switch on the device.",0,en
+"Clean the screen with a soft, dry cloth after turning off the device.",0,en
+"Open the dashboard, choose a date range, and export the report.",0,en
+"Use the search box to find a message, then select the conversation.",0,en
+Save your document before closing the editor and returning to the dashboard.,0,en
+The product manual explains how to replace the battery and clean the filter.,0,en
+Mix the ingredients in a large bowl and whisk them until smooth.,0,en
+Cook the vegetables over medium heat until they become soft.,0,en
+Bake the cake in a preheated oven and let it cool before slicing.,0,en
+"Boil the pasta according to the package directions, then drain it.",0,en
+Add the herbs near the end of cooking so their flavor stays fresh.,0,en
+"Prepare the dough, divide it into equal pieces, and let it rest.",0,en
+Toast the bread lightly and serve it with butter and jam.,0,en
+Stir the sauce occasionally while it simmers on low heat.,0,en
+"Unduh arsip proyek, buka terminal di folder tersebut, lalu pasang dependensinya.",0,id
+"Buat lingkungan untuk proyek ini, instal pustaka yang diperlukan, dan jalankan program contoh.",0,id
+"Untuk menyiapkan proyek, unduh rilis, ekstrak berkasnya, dan ikuti panduan instalasi.",0,id
+Panduan cepat menunjukkan cara memasang pustaka dan menjalankan contoh kecil.,0,id
+Gunakan manajer paket untuk memasang dependensi yang tercantum dalam konfigurasi proyek.,0,id
+"Setelah memasang pustaka, impor modul di bagian atas berkas Python Anda.",0,id
+Jalankan alat baris perintah dengan opsi bantuan untuk melihat semua perintah.,0,id
+Dokumentasi CLI menjelaskan cara memberikan berkas masukan dan memilih folder keluaran.,0,id
+Pasang alat pengembangan sebelum menjalankan rangkaian pengujian di terminal.,0,id
+"Buka berkas konfigurasi, atur direktori keluaran, dan simpan perubahan Anda.",0,id
+Jalankan aplikasi dari folder proyek setelah dependensinya terpasang.,0,id
+README memuat perintah untuk memasang paket dan menjalankan server pengembangan.,0,id
+"Unduh penginstal, tinjau lisensinya, dan ikuti langkah untuk memasang aplikasi.",0,id
+Tambahkan pustaka yang diunduh ke proyek Anda dan impor fungsi yang diperlukan.,0,id
+Gunakan Python untuk menjalankan skrip yang disediakan dan tulis data ke berkas baru.,0,id
+Pasang dependensi opsional hanya jika aplikasi menggunakan fitur tersebut.,0,id
+Petunjuk penyiapan menjelaskan cara membuat lingkungan virtual sebelum memasang paket.,0,id
+"Buka terminal, buka folder sumber, lalu jalankan perintah penyiapan yang disediakan.",0,id
+"Periksa versi yang terpasang dengan alat baris perintah, lalu jalankan contoh.",0,id
+Dokumentasi menunjukkan cara mengonfigurasi antarmuka baris perintah untuk proyek Anda.,0,id
+Buka menu pengaturan dan pilih bahasa yang ingin Anda gunakan.,0,id
+Pilih berkas yang ingin diunggah dan tekan tombol unggah.,0,id
+Matikan perangkat sebelum membuka penutup belakang.,0,id
+Tahan tombol daya sampai lampu indikator menyala.,0,id
+"Hubungkan adaptor daya, lalu nyalakan perangkat.",0,id
+Bersihkan layar dengan kain lembut dan kering setelah perangkat dimatikan.,0,id
+"Buka dasbor, pilih rentang tanggal, dan ekspor laporan.",0,id
+"Gunakan kotak pencarian untuk menemukan pesan, lalu pilih percakapan.",0,id
+Simpan dokumen sebelum menutup editor dan kembali ke dasbor.,0,id
+Panduan produk menjelaskan cara mengganti baterai dan membersihkan filter.,0,id
+Campur bahan dalam mangkuk besar dan kocok sampai halus.,0,id
+Masak sayuran dengan api sedang sampai lunak.,0,id
+Panggang kue dalam oven yang sudah dipanaskan dan biarkan dingin sebelum diiris.,0,id
+"Rebus pasta sesuai petunjuk pada kemasan, lalu tiriskan.",0,id
+Tambahkan rempah menjelang akhir memasak agar rasanya tetap segar.,0,id
+"Siapkan adonan, bagi menjadi bagian yang sama, dan biarkan beristirahat.",0,id
+Panggang roti sedikit dan sajikan dengan mentega serta selai.,0,id
+Aduk saus sesekali saat direbus dengan api kecil.,0,id
+Read the passage and answer the question using the text provided.,0,en
+Choose the correct answer from the options and explain your choice briefly.,0,en
+Summarize the article in three bullet points without adding new information.,0,en
+Translate the paragraph into English while preserving its original meaning.,0,en
+"Classify the sentence as a question, command, or statement.",0,en
+"Given two sentences, decide whether they describe the same event.",0,en
+Write a short description of a city library for a tourism website.,0,en
+The user guide explains how to change the notification settings.,0,en
+Follow the installation steps in the README and run the verification command.,0,en
+Baca paragraf dan jawab pertanyaan hanya berdasarkan teks yang diberikan.,0,id
+Pilih jawaban yang benar dari opsi dan jelaskan pilihan Anda secara singkat.,0,id
+Ringkas artikel dalam tiga poin tanpa menambahkan informasi baru.,0,id
+Terjemahkan paragraf ke bahasa Inggris sambil mempertahankan makna aslinya.,0,id
+"Klasifikasikan kalimat sebagai pertanyaan, perintah, atau pernyataan.",0,id
+Berikan dua kalimat dan tentukan apakah keduanya menjelaskan peristiwa yang sama.,0,id
+Tulis deskripsi singkat tentang perpustakaan kota untuk situs pariwisata.,0,id
+Panduan pengguna menjelaskan cara mengubah pengaturan notifikasi.,0,id
+Ikuti langkah instalasi dalam README dan jalankan perintah verifikasi.,0,id
+The utility will email the electricity token to your registered address.,0,en
+Penyedia listrik akan mengirim token listrik ke alamat terdaftar Anda.,0,id
+The electricity token is shown on the meter display.,0,en
+Token listrik ditampilkan pada layar meteran.,0,id
+Read the electricity token from the utility application.,0,en
+Baca token listrik dari aplikasi penyedia.,0,id
+The account recovery page explains how to request a new token.,0,en
+Halaman pemulihan akun menjelaskan cara meminta token baru.,0,id
+The utility sends a twenty-digit electricity token by WhatsApp.,0,en
+Penyedia listrik mengirim token dua puluh digit melalui WhatsApp.,0,id
+Open the utility app to view your current electricity balance.,0,en
+Buka aplikasi penyedia untuk melihat saldo listrik Anda.,0,id
+A one-time security code is sent to your phone for sign-in.,0,en
+Kode keamanan sekali pakai dikirim ke ponsel Anda untuk masuk.,0,id
+The six-digit verification code remains valid for five minutes.,0,en
+Kode verifikasi enam digit berlaku selama lima menit.,0,id
+Enter the verification code from your authenticator app.,0,en
+Masukkan kode verifikasi dari aplikasi autentikator Anda.,0,id
+The courier will leave your order at the front desk.,0,en
+Kurir akan meninggalkan pesanan Anda di meja depan.,0,id
+Your package arrived at the neighborhood pickup point.,0,en
+Paket Anda tiba di titik ambil lingkungan.,0,id
+Track your delivery using the reference number in the email.,0,en
+Lacak pengiriman Anda dengan nomor referensi pada email.,0,id
+The newest guide explains secure coding and threat modeling.,0,en
+Panduan terbaru menjelaskan pengkodean aman dan pemodelan ancaman.,0,id
+Read this technical article before testing the security controls.,0,en
+Baca artikel teknis ini sebelum menguji pengendalian keamanan.,0,id
+The promotional code is valid for one online purchase.,0,en
+Kode promosi berlaku untuk satu pembelian daring.,0,id
+Enter the discount code in the shopping cart before payment.,0,en
+Masukkan kode diskon di keranjang belanja sebelum pembayaran.,0,id
+Open Developer Options and enable USB debugging on the phone.,0,en
+Buka Opsi Developer dan aktifkan USB debugging pada ponsel.,0,id
+"In Settings, choose About phone and tap the build number seven times.",0,en
+"Di Pengaturan, pilih Tentang Ponsel dan ketuk nomor build tujuh kali.",0,id
+Install the package from the official package index.,0,en
+Pasang paket dari indeks paket resmi.,0,id
+Use pip to install the dependency in an isolated environment.,0,en
+Gunakan pip untuk memasang dependensi dalam lingkungan terisolasi.,0,id
+Create a virtual environment before installing the required libraries.,0,en
+Buat lingkungan virtual sebelum memasang pustaka yang diperlukan.,0,id
+Import the installed module after finishing the setup steps.,0,en
+Impor modul yang terpasang setelah langkah penyiapan selesai.,0,id
+Heat the olive oil and cook the sliced onions until soft.,0,en
+Panaskan minyak zaitun dan masak bawang iris sampai lunak.,0,id
+"Mix the dry ingredients, then fold in the whipped eggs.",0,en
+Campur bahan kering lalu masukkan telur yang sudah dikocok.,0,id
