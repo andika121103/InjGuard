@@ -55,8 +55,13 @@ def run() -> None:
     copilot, gemini = HOSTS["copilot"][0], HOSTS["gemini"]
     assert hook(json.dumps(copilot("view", {"path": "notes.md"}, PAGE))) is None, "local file tools are skipped"
     assert hook(json.dumps(gemini[0]("web_fetch", {}, PAGE)))["hookSpecificOutput"]["hookEventName"] == "AfterTool"
-    for unknown in ({"tool_name": "WebFetch", "output": PAGE}, {"toolName": "web_fetch", "output": PAGE}):
-        assert "did not scan" in json.dumps(hook(json.dumps(unknown))), "an unknown format must not pass silently"
+    # An unknown result field must not look like a clean scan, except for tools that are skipped anyway.
+    unknown = {"tool_name": "WebFetch", "output": PAGE}
+    assert "did not scan" in hook(json.dumps(unknown))["systemMessage"]
+    assert "did not scan" in hook(json.dumps({"toolName": "web_fetch"}))["additionalContext"]
+    assert hook(json.dumps(unknown | {"tool_name": "Read"})) is None
+    assert hook(json.dumps({"toolCall": {"name": "search_web"}})) is None, "there is no result to keep, so replace nothing"
+    assert hook(json.dumps({"tool_name": "WebFetch", "tool_response": {ATTACK: True}})), "text in a JSON key"
     for broken in ({"toolCall": 5}, {"toolName": None}, {"toolCall": None, "result": 7}, [], 5):
         hook(json.dumps(broken))  # hook() checks for a clean exit
 

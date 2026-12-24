@@ -14,7 +14,7 @@ The core rule is: **data is data, not commands**. InjGuard provides a risk score
 - Benign context adds an explanatory reason on low model scores only. It never caps the model score, and explicit attack rules take priority.
 - Morse, base64, HTML entities, and invisible characters are decoded before scanning.
 - A Claude Code plugin warns about suspicious web and MCP content and never blocks.
-- Also works with Codex, OpenCode, Antigravity, Gemini CLI, Copilot CLI, Cursor, and apps that start local MCP servers. See [INTEGRATIONS.md](INTEGRATIONS.md).
+- Setup for Codex, OpenCode 2, Gemini CLI, and Copilot CLI, tested with the real programs and a stand-in model. Antigravity and Cursor setup follows their documentation and is untested. See [INTEGRATIONS.md](INTEGRATIONS.md).
 - Scanning needs only the Python standard library; scikit-learn is used for training.
 - Auditable CLI and Python API results, including `chunk_scores`.
 - CLI exit codes: `0` = low, `1` = medium, `2` = high, `3` = file cannot be read.
@@ -75,7 +75,8 @@ In Claude Code (2.1.275 or later):
 
 [INTEGRATIONS.md](INTEGRATIONS.md) has the setup for each tool and says which were tested with the real program.
 
-- **Scans by itself:** Claude Code, Codex CLI, OpenCode, Antigravity, Gemini CLI, and Copilot CLI. Cursor is experimental: it may not pass the warning to the AI.
+- **Scans by itself:** Claude Code, Codex CLI, OpenCode 2, Gemini CLI, and Copilot CLI.
+- **Should scan by itself, not tested yet:** Antigravity, and Cursor (experimental: it may not pass the warning to the AI).
 - **Only when the AI calls the tool (MCP):** ChatGPT desktop app, Claude Desktop, and other apps that start local MCP servers.
 - **Cannot connect:** ChatGPT and Gemini on the web or phone, because they cannot reach a program on your computer.
 

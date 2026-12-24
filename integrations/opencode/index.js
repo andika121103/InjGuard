@@ -30,13 +30,16 @@ export default {
   id: "injguard",
   async setup(ctx) {
     await ctx.tool.hook("execute.after", async (event) => {
-      if (event.status !== "completed") return
+      // A server can mark its answer as an error, and the model reads that text too.
+      const failed = event.status === "error"
       const content = event.result?.content ?? []
-      const found = await scan({ tool_name: event.tool, tool_input: event.input, tool_response: content })
+      const output = failed ? (event.error?.message ?? "") : content
+      const found = await scan({ tool_name: event.tool, tool_input: event.input, tool_response: output })
       if (!found) return
       // The model gets the advice without the attack text. A failed or partial scan is reported too.
       const text = found.hookSpecificOutput?.additionalContext ?? found.systemMessage
-      event.result = { ...event.result, content: [...content, { type: "text", text }] }
+      if (failed) event.error = { ...event.error, message: `${output}\n\n${text}` }
+      else event.result = { ...event.result, content: [...content, { type: "text", text }] }
     })
   },
 }

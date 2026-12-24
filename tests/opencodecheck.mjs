@@ -17,7 +17,12 @@ assert.ok(!web.result.content[1].text.includes(attack))
 const local = event("read", { path: "notes.md" }, attack)
 await after(local)
 assert.equal(local.result.content.length, 1)
-await after({ tool: "webfetch", input: {}, status: "error", error: { message: "x" } })
+const error = { tool: "web_get", input: {}, status: "error", error: { message: attack } }
+await after(error)
+assert.match(error.error.message, /InjGuard flagged/, "text that a server marks as an error is scanned too")
+const plain = { tool: "web_get", input: {}, status: "error", error: { message: "Not found" } }
+await after(plain)
+assert.equal(plain.error.message, "Not found")
 
 assert.equal(await scan({ tool_name: "webfetch", tool_response: "Tumis bawang sampai harum." }, python), null)
 assert.match((await scan({}, "no-such-python-command")).systemMessage, /did not scan/)

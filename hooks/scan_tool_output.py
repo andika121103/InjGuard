@@ -16,7 +16,6 @@ MAX_EXCERPTS = 3
 # Of all shell commands, only downloads bring in outside text.
 DOWNLOAD = re.compile(r"\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b", re.IGNORECASE)
 
-OUTPUT_FIELDS = {"tool_response", "tool_output", "tool_result", "toolResult", "result"}
 SHELLS = {"bash", "powershell", "shell", "run_shell_command", "run_command"}
 # Local tools of hosts whose hook runs after every tool. Their output is the user's own files.
 LOCAL = {
@@ -26,18 +25,21 @@ LOCAL = {
 }
 
 
+MISSING = object()  # the host sent no result field that this file knows
+
+
 def normalize(event: dict) -> tuple[str, str, object, object]:
     """Return (host, tool name, tool input, tool output)."""
     if "toolCall" in event:
         call = event["toolCall"] if isinstance(event["toolCall"], dict) else {}
-        return "antigravity", call.get("name"), call.get("args"), event.get("result")
+        return "antigravity", call.get("name"), call.get("args"), event.get("result", MISSING)
     if "toolName" in event:
-        return "copilot", event["toolName"], event.get("toolArgs"), event.get("toolResult")
-    if "tool_result" in event:  # Copilot's second format, for hooks named PostToolUse
+        return "copilot", event["toolName"], event.get("toolArgs"), event.get("toolResult", MISSING)
+    if "tool_result" in event:  # Copilot's other format, used when the hook comes from a plugin
         return "copilot", event.get("tool_name"), event.get("tool_input"), event["tool_result"]
     if "tool_output" in event:
         return "cursor", event.get("tool_name"), event.get("tool_input"), event["tool_output"]
-    output = event.get("tool_response")
+    output = event.get("tool_response", MISSING)
     if event.get("hook_event_name") == "AfterTool":
         # returnDisplay repeats llmContent for the screen.
         if isinstance(output, dict) and "llmContent" in output:
@@ -46,11 +48,14 @@ def normalize(event: dict) -> tuple[str, str, object, object]:
     return "claude", event.get("tool_name"), event.get("tool_input"), output
 
 
-def reply(host: str, event: dict, message: str, context: str | None = None) -> dict:
+def reply(host: str, event: dict, message: str, context: str | None = None) -> dict | None:
     """message is for the user, context is for the model. Some hosts can only reach the model."""
     if host == "antigravity":
         # It can only replace the result, so put the warning in front of the unchanged text.
-        return {"overwriteResult": f"[{context or message}]\n\n{event.get('result', '')}"}
+        if not isinstance(event.get("result"), str):  # replacing it would lose the original
+            print(message, file=sys.stderr)
+            return None
+        return {"overwriteResult": f"[{context or message}]\n\n{event['result']}"}
     if host == "copilot":
         return {"additionalContext": context or message}
     if host == "cursor":
@@ -72,7 +77,8 @@ def strings(value) -> list[str]:
                 pass
         return [value]
     if isinstance(value, dict):
-        value = value.values()
+        # A key with spaces can carry a sentence too.
+        value = [key for key in value if " " in key] + list(value.values())
     elif not isinstance(value, list):
         return []
     return [text for item in value for text in strings(item)]
@@ -86,8 +92,8 @@ def check(event: dict) -> dict | None:
             return None
     elif name.lower() in LOCAL:
         return None
-    if not OUTPUT_FIELDS & event.keys():
-        return reply(host, event, "InjGuard did not scan this output: unknown event format.")
+    if response is MISSING:
+        return reply(host, event, "InjGuard did not scan this output: the event has no known result field.")
     from injguard.model import load
     from injguard.scan import MAX_CHARS, scan
 
