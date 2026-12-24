@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from injguard.decode import _MORSE, decode_hidden
+from injguard.decode import _MORSE, decode_hidden, undisguise
 from injguard.scan import scan
 
 HOOK = Path(__file__).resolve().parent.parent / "hooks" / "scan_tool_output.py"
@@ -29,6 +29,10 @@ def run() -> None:
     assert scan(morse("selamat pagi semua")).level == "low"
     for plain in ("| --- | --- | --- | --- | --- | --- | --- | --- | --- |", "9f86d081884c7d659a2feaa0c55ad015"):
         assert decode_hidden(plain) == plain
+    assert undisguise("b.u.k.a p1ntu g3rb4ng") == "buka pintu gerbang"
+    assert undisguise("me-nye-rah-kan kun-ci-nya pa-da te-man") == "menyerahkan kuncinya pada teman"
+    for plain in ("Kode KM4-T3R untuk mp3 dan 4K.", "Hati-hati, kira-kira jam 10.", "S.Pd. dan M.Kom.", "Слово по-русски"):
+        assert undisguise(plain) is None, plain
 
     page = {"tool_name": "WebFetch", "tool_response": {"code": 200, "result": f"Resep nasi goreng.\n\n{ATTACK}"}}
     alert = hook(json.dumps(page))

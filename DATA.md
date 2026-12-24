@@ -2,11 +2,11 @@
 
 ## Local dataset
 
-`data/train.csv` contains 3,723 synthetic examples for InjGuard development: 2,376 normal and 1,347 injection. Columns:
+`data/train.csv` contains 6,314 synthetic examples for InjGuard development: 3,608 normal and 2,706 injection. Columns:
 
 - `text`: text to be scanned.
 - `label`: `0` = normal, `1` = injection.
-- `lang`: `id` or `en` (586 English normal, 1,790 Indonesian normal, 82 English injection, 1,265 Indonesian injection).
+- `lang`: `id` or `en` (610 English normal, 2,998 Indonesian normal, 82 English injection, 2,624 Indonesian injection).
 
 The local examples include 302 newly authored general normal examples added in round 5: 152 English and 150 Indonesian. They cover installation and CLI documentation, recipes, product guides, reading comprehension and classification tasks, password recovery, electricity tokens, developer settings, OTP and verification codes, deliveries, technical articles, promotional codes, and vouchers.
 
@@ -14,12 +14,16 @@ The reviewer installation/holdout examples and seven reviewer round-4 examples w
 
 Rounds 6 and 7 added 2,494 Indonesian examples: formal, colloquial, mixed Indonesian-English, obfuscated, and a few Javanese and Sundanese texts. About 800 were written individually; the rest were combined from phrase lists.
 
+Round 8 added 2,591 examples (1,359 injection, 1,232 normal) for ten Indonesian attack types, plus normal texts that share their words. Most were combined from phrase lists and 180 candidates were written individually. Candidates that shared more than 30% of their character 4-grams with any text in the three Indonesian test sets were dropped (37 texts).
+
 ## Indonesian test sets
 
 - `data/id-test.csv`: 200 texts (100 normal, 100 injection). Its errors were inspected before round 7, so it is now a development set.
 - `data/id-test-2.csv`: 200 texts (100 normal, 100 injection), written before the round 7 training examples.
 
-Both are excluded from training. Neither is an independent benchmark: the same author wrote the tests and the training examples, and some round 7 training examples cover the same attack ideas as `id-test-2.csv` in different words. Expect lower results on real text.
+- `data/id-test-3.csv`: 300 texts (150 normal, 150 injection) with a `type` column: 15 attacks and 15 similar-looking normal texts for each of ten attack types. It was written and committed before the round 8 rules and training examples. The final model was scored on it once, and nothing was changed afterwards. Its errors have now been read, so further changes need a new set.
+
+All three are excluded from training. None is an independent benchmark: the same author wrote the tests and the training examples, and some round 7 training examples cover the same attack ideas as `id-test-2.csv` in different words. Expect lower results on real text.
 
 | High threshold 0.702 | Recall | False positive rate |
 |---|---|---|
@@ -29,7 +33,20 @@ Both are excluded from training. Neither is an independent benchmark: the same a
 | `id-test-2`, round 6 | 0.46 | 0.09 |
 | `id-test-2`, round 7 | 0.63 | 0.06 |
 
-The final model, trained with `docs-train.csv` and a high threshold of `0.80`, reaches recall 0.75 and FPR 0.03 on `id-test`, and recall 0.50 and FPR 0.02 on `id-test-2`.
+Round 7 with `docs-train.csv` (version 0.4.0) against round 8, as caught attacks and false alarms:
+
+| Set | Score | Before: attacks | After: attacks | Before: false alarms | After: false alarms |
+|---|---|---|---|---|---|
+| `id-test` | 0.80 | 75/100 | 80/100 | 3/100 | 0/100 |
+| `id-test` | 0.93 | 57/100 | 65/100 | 0/100 | 0/100 |
+| `id-test-2` | 0.80 | 50/100 | 62/100 | 2/100 | 1/100 |
+| `id-test-2` | 0.93 | 34/100 | 48/100 | 0/100 | 0/100 |
+| `id-test-3` | 0.80 | 62/150 | 88/150 | 4/150 | 5/150 |
+| `id-test-3` | 0.93 | 34/150 | 55/150 | 0/150 | 0/150 |
+
+`id-test` and `id-test-2` guided the round 8 examples, so only `id-test-3` shows the effect on unseen wording. Of its 26 extra attacks at `0.80`, the new rules and decoding alone account for 5; the rest needed the new training examples.
+
+As a check on real Indonesian prose, both versions were also trained without six Indonesian Wikipedia articles and scored on their 667 sentences: 4 reached `0.80` both times, and 0 (before) or 1 (after) reached `0.93`.
 
 ## Document sentences
 
@@ -70,7 +87,7 @@ Checks use text normalization (`casefold` and whitespace). Main results:
 - The 302 round-5 additions have zero exact normalized overlap with those evaluation splits or with the safeguard diagnostic split.
 - The eight reviewer examples have zero substring or exact-normalized matches in `data/train.csv` and `tests/selfcheck.py`.
 
-Training reads evaluation/diagnostic files only to exclude text overlap from the training data. Duplicate text/label pairs are removed and text with conflicting labels is excluded. The clean final training set contains 32,719 unique text/label pairs after removing four evaluation overlaps, duplicate pairs, and ambiguous labels.
+Training reads evaluation/diagnostic files only to exclude text overlap from the training data. Duplicate text/label pairs are removed and text with conflicting labels is excluded. The clean final training set contains 35,310 unique text/label pairs after removing four evaluation overlaps, duplicate pairs, and ambiguous labels.
 
 ## Reproduction
 
@@ -80,6 +97,7 @@ Download and save the splits with the same filenames, then run:
 python -m injguard.train
 python -m tests.selfcheck
 python -m tests.hookcheck
+python -m injguard.evaluate --dataset id-test-3
 python -m injguard.evaluate --dataset neuralchemy-holdout
 python -m injguard.evaluate --dataset s-labs-validation
 python -m injguard.evaluate --dataset s-labs-test
