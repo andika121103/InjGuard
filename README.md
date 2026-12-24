@@ -62,7 +62,7 @@ python -m injguard.evaluate --dataset s-labs-test
 python -m injguard.evaluate --csv path/to/data.csv
 ```
 
-- `data/train.csv`: local labeled dataset with `text,label,lang`; label `0` = normal, `1` = injection. It contains 1,229 examples: 1,069 normal and 160 injection, including 302 newly authored general normal examples in Indonesian and English.
+- `data/train.csv`: local labeled dataset with `text,label,lang`; label `0` = normal, `1` = injection. It contains 3,525 examples: 2,216 normal and 1,309 injection, including 302 newly authored general normal examples in Indonesian and English.
 - `data/external-train.csv`: S-Labs training split, used for training.
 - `data/neuralchemy-train.csv`: `neuralchemy/Prompt-injection-dataset` training split, `core` config, used for training.
 - `data/holdout.csv`: neuralchemy `core` config validation split, development data that has been read.
@@ -75,6 +75,8 @@ python -m injguard.evaluate --csv path/to/data.csv
 Dataset attribution and splits are described in [DATA.md](DATA.md).
 
 ### Evaluation results
+
+The metrics in this section are from the round 5 model. Indonesian results for the current model are in `DATA.md`.
 
 All evaluation splits below have been read during development, so these numbers are diagnostics and are not an independent holdout for subsequent model changes. Values below are measured through the complete `scan()` API at the final `0.702` threshold.
 
