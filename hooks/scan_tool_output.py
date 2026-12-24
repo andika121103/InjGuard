@@ -9,7 +9,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 # Stricter than the "high" level: long pages have many sentences, so false alarms add up.
 ALERT_SCORE = 0.93
 MAX_EXCERPTS = 3
-MAX_CHARS = 2_000_000  # about 4 seconds of scanning
 # Of all shell commands, only downloads bring in outside text.
 DOWNLOAD = re.compile(r"\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b", re.IGNORECASE)
 
@@ -35,7 +34,7 @@ def check(event: dict) -> dict | None:
         if not DOWNLOAD.search((event.get("tool_input") or {}).get("command", "")):
             return None
     from injguard.model import load
-    from injguard.scan import scan
+    from injguard.scan import MAX_CHARS, scan
 
     if load() is None:
         return {"systemMessage": "InjGuard did not scan this output: the model file is missing."}

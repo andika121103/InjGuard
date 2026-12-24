@@ -7,6 +7,7 @@ from .rules import benign_rule_hits, rule_hits
 
 
 HIGH_THRESHOLD = 0.80
+MAX_CHARS = 2_000_000  # limit for the hook and the MCP server: about 4 seconds of scanning
 MIN_MODEL_LETTERS = 8  # rulers, code symbols, and one-word headings carry no instruction
 
 

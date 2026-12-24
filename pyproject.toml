@@ -22,6 +22,7 @@ train = ["scikit-learn==1.9.1"]
 
 [project.scripts]
 injguard = "injguard.cli:main"
+injguard-mcp = "injguard.mcp:main"
 
 [tool.setuptools]
 packages = ["injguard"]
