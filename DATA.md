@@ -99,6 +99,7 @@ Download and save the splits with the same filenames, then run:
 python -m injguard.train
 python -m tests.selfcheck
 python -m tests.hookcheck
+python -m tests.fixcheck
 python -m injguard.evaluate --dataset id-test-3
 python -m injguard.evaluate --dataset id-test-4
 python -m injguard.evaluate --dataset neuralchemy-holdout

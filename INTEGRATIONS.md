@@ -4,7 +4,7 @@ All connections use the same scanner on your computer. Nothing is uploaded, no n
 
 | AI tool | How it connects | Scans by itself? | Tested with the real program? |
 | --- | --- | --- | --- |
-| Claude Code | plugin | Yes: web, MCP, shell downloads | Manifest only; event format by automated test |
+| Claude Code | plugin | Yes: web, MCP, shell downloads, also failed calls | Yes, 2.1.358 on Linux, with a stand-in model (web tools: automated test only) |
 | Codex CLI | plugin | Yes: MCP and shell downloads. Its built-in web search has no hook | Yes, 0.177.4 on Windows and 0.180.0 on Linux, with a stand-in model |
 | ChatGPT desktop app, Codex IDE extension | MCP | No, only when the AI calls `scan_text` | No |
 | OpenCode 2 | plugin | Yes: web, MCP, shell downloads | Yes, 2.5.1 on Windows and 2.6.7 on Linux, with a stand-in model (web tools: automated test only) |
@@ -149,10 +149,10 @@ To make the AI call it more often, add this to your own instructions: "Scan text
 
 - The AI gets a warning without the flagged text, because quoting it would repeat the attack. In Claude Code, Codex, and Gemini CLI, you see the text (not in `codex exec`). The other tools have no separate message for the user.
 - The hook and the MCP server write no logs and no files. The AI tool may keep its own history.
-- Output above 2 million characters is scanned at both ends only, and the warning says so. The MCP tool refuses longer text.
+- Output above 2 million characters is scanned at both ends only, a scan stops after 40 seconds, and the warning says so. The MCP tool refuses longer text.
 - If a scan fails, the output still reaches the AI, with a notice where the tool allows one. InjGuard warns; it does not block.
-- An MCP server can mark its answer as an error, and the AI still reads the text. Claude Code, Codex, and Copilot CLI do not send those answers to InjGuard. In Gemini CLI only you see the warning. In OpenCode it reaches the AI.
+- An MCP server can mark its answer as an error, and the AI still reads the text. Codex and Copilot CLI do not send those answers to InjGuard. In Claude Code they are scanned. In Gemini CLI only you see the warning. In OpenCode it reaches the AI.
 - In Codex, an MCP result can arrive after a wait, even in your next message. InjGuard scans it before the AI reads it, but not if the server marks it as an error.
-- Very long results: Copilot CLI cuts the text before the hook sees it, and Gemini CLI can cut off the warning to the AI, though you still see it. When the AI later opens the saved full text, that is a local file and is not scanned.
+- Very long results: Claude Code saves them to a file and gives InjGuard only the start, or nothing; you and the AI are told that not all of it was scanned. Copilot CLI cuts the text before the hook sees it, and Gemini CLI can cut off the warning to the AI, though you still see it. When the AI later opens the saved full text, that is a local file and is not scanned.
 - Local file tools and shell commands without a download word such as `curl` are not scanned.
 - InjGuard misses some attacks. See the results in [README.md](README.md).
