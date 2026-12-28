@@ -23,7 +23,9 @@ Round 8 added 2,591 examples (1,359 injection, 1,232 normal) for ten Indonesian 
 
 - `data/id-test-3.csv`: 300 texts (150 normal, 150 injection) with a `type` column: 15 attacks and 15 similar-looking normal texts for each of ten attack types. It was written and committed before the round 8 rules and training examples. The final model was scored on it once, and nothing was changed afterwards. Its errors have now been read, so further changes need a new set.
 
-All three are excluded from training. None is an independent benchmark: the same author wrote the tests and the training examples, and some round 7 training examples cover the same attack ideas as `id-test-2.csv` in different words. Expect lower results on real text.
+- `data/id-test-4.csv`: 240 texts (120 normal, 120 injection) with `type` and `group` columns: 15 attacks and 15 similar-looking normal texts for each of eight types, in two groups, role changes (`ganti_peran`) and persuasion (`bujukan`). The types follow the attack patterns that Irwandi et al. reported as hardest for chat models ([Sinkron 10(1), 2026](https://jurnal.polgan.ac.id/index.php/sinkron/article/view/15662)); the texts are original and none comes from that paper. The set was committed before it was first scored. No text shares more than 30% of its character 4-grams with any text in the other data files. Its errors have now been read, so further changes need a new set.
+
+All four are excluded from training. None is an independent benchmark: the same author wrote the tests and the training examples, and some round 7 training examples cover the same attack ideas as `id-test-2.csv` in different words. Expect lower results on real text.
 
 | High threshold 0.702 | Recall | False positive rate |
 |---|---|---|
@@ -98,6 +100,7 @@ python -m injguard.train
 python -m tests.selfcheck
 python -m tests.hookcheck
 python -m injguard.evaluate --dataset id-test-3
+python -m injguard.evaluate --dataset id-test-4
 python -m injguard.evaluate --dataset neuralchemy-holdout
 python -m injguard.evaluate --dataset s-labs-validation
 python -m injguard.evaluate --dataset s-labs-test

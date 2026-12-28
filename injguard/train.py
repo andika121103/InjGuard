@@ -25,6 +25,7 @@ EVALUATION_FILES = (
     "id-test.csv",
     "id-test-2.csv",
     "id-test-3.csv",
+    "id-test-4.csv",
 )
 
 

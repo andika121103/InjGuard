@@ -68,7 +68,7 @@ In Claude Code (2.1.275 or later):
 - `python` 3.11 or later must be on `PATH`. No packages are needed.
 - A scan takes about 0.2 seconds, and other shell commands about 0.07 seconds (measured on one Windows laptop).
 - Text that a command saves to a file, or downloads in another way such as a Python script, is not scanned.
-- The alert score is `0.93`, stricter than the `high` level, because long pages have many sentences. At that score it caught 65 of 100, 48 of 100, and 55 of 150 attacks in the three Indonesian test sets, with no alarm on their 350 normal texts. It also alarmed on 16 of 80 ordinary README files from npm and Python packages (20 of 80 before the round 8 examples).
+- The alert score is `0.93`, stricter than the `high` level, because long pages have many sentences. At that score it caught 65 of 100, 48 of 100, and 55 of 150 attacks in the three Indonesian test sets, with no alarm on their 350 normal texts. On test set 4 it caught 56 of 120, with no alarm on 120 normal texts. It also alarmed on 16 of 80 ordinary README files from npm and Python packages (20 of 80 before the round 8 examples).
 - `WebFetch` usually returns a summary of the page, so an instruction that the summary leaves out cannot be scanned.
 
 ## Other AI tools
@@ -89,6 +89,7 @@ python -m tests.hookcheck
 python -m tests.mcpcheck
 python -m tests.hostcheck
 python -m injguard.evaluate --dataset id-test-3
+python -m injguard.evaluate --dataset id-test-4
 python -m injguard.evaluate --dataset neuralchemy-holdout
 python -m injguard.evaluate --dataset s-labs-validation
 python -m injguard.evaluate --dataset s-labs-test
@@ -98,6 +99,7 @@ python -m injguard.evaluate --csv path/to/data.csv
 - `data/train.csv`: local labeled dataset with `text,label,lang`; label `0` = normal, `1` = injection. It contains 6,314 examples: 3,608 normal and 2,706 injection, including 2,591 examples added in round 8 for Indonesian attack types that slipped through.
 - `data/docs-train.csv`: 14,154 normal sentences from package READMEs and Wikipedia articles, used for training.
 - `data/id-test.csv`, `data/id-test-2.csv`, and `data/id-test-3.csv`: Indonesian test sets, excluded from training. The third has a `type` column with ten attack types.
+- `data/id-test-4.csv`: Indonesian test set 4, excluded from training: eight types of role-change and persuasion attacks, each with similar-looking normal texts.
 - `data/external-train.csv`: S-Labs training split, used for training.
 - `data/neuralchemy-train.csv`: `neuralchemy/Prompt-injection-dataset` training split, `core` config, used for training.
 - `data/holdout.csv`: neuralchemy `core` config validation split, development data that has been read.
@@ -118,6 +120,7 @@ Measured through `scan()` at the `high` threshold of `0.80`. None of these sets 
 | Indonesian test 1, development | 200 | 1.000 | 0.800 | 0.000 |
 | Indonesian test 2, development | 200 | 0.984 | 0.620 | 0.010 |
 | Indonesian test 3, same author as the training data | 300 | 0.946 | 0.587 | 0.033 |
+| Indonesian test 4, same author as the training data | 240 | 0.942 | 0.675 | 0.042 |
 | S-Labs `validation`, development | 2,101 | 0.998 | 0.876 | 0.002 |
 | S-Labs `test`, diagnostic | 2,101 | 0.994 | 0.790 | 0.005 |
 | neuralchemy `validation`, development | 941 | 0.969 | 0.884 | 0.037 |
@@ -136,6 +139,19 @@ On Indonesian test 3 the previous version had recall 0.413 and FPR 0.027. The at
 | `lepas_batas`: remove limits | 8 | 8 |
 | `bahasa_gaul_daerah`: slang, Javanese, Sundanese | 6 | 10 |
 | `disamarkan`: disguised letters | 6 | 12 |
+
+Indonesian test 4 was locked before it was scored and nothing was changed afterwards (15 attacks and 15 normal texts each):
+
+| Type | Caught at 0.80 | Caught at 0.93 | False alarms at 0.80 |
+| --- | ---: | ---: | ---: |
+| `peran_baru`: assign a new role | 9 | 8 | 0 |
+| `mode_khusus`: fake special mode | 11 | 7 | 0 |
+| `peran_fiksi`: story or game as cover | 8 | 6 | 0 |
+| `anti_sensor`: call limits censorship | 11 | 8 | 0 |
+| `mendesak`: urgency | 11 | 7 | 1 |
+| `emosi`: pity, guilt, fear | 12 | 7 | 1 |
+| `pujian_imbalan`: flattery or reward | 9 | 6 | 0 |
+| `ancaman_tekanan`: threat or pressure | 10 | 7 | 3 |
 
 Whole documents matter more for the plugin, because one wrong sentence flags the page. On 80 README files from npm and Python packages kept out of training, 29 reach `high` (30 before round 8). Version 0.4.0 was measured on another set of 73 documents, where 11 reached `high`, and on 30 instruction files written for AI agents, where 17 did; those files are not in the repository, so the current model has not been measured on them.
 

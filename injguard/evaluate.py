@@ -18,6 +18,7 @@ DATASETS = {
     "id-test": (DATA_DIR / "id-test.csv", "InjGuard Indonesian test set, hand-written"),
     "id-test-2": (DATA_DIR / "id-test-2.csv", "InjGuard Indonesian test set 2, hand-written"),
     "id-test-3": (DATA_DIR / "id-test-3.csv", "InjGuard Indonesian test set 3, by attack type"),
+    "id-test-4": (DATA_DIR / "id-test-4.csv", "InjGuard Indonesian test set 4, role changes and persuasion"),
     "s-labs-validation": (DATA_DIR / "external-validation.csv", "S-Labs/prompt-injection-dataset, MIT"),
     "s-labs-test": (DATA_DIR / "external-test.csv", "S-Labs/prompt-injection-dataset, MIT"),
 }
