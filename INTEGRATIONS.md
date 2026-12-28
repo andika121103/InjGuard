@@ -152,6 +152,7 @@ To make the AI call it more often, add this to your own instructions: "Scan text
 - Output above 2 million characters is scanned at both ends only, and the warning says so. The MCP tool refuses longer text.
 - If a scan fails, the output still reaches the AI, with a notice where the tool allows one. InjGuard warns; it does not block.
 - An MCP server can mark its answer as an error, and the AI still reads the text. Claude Code, Codex, and Copilot CLI do not send those answers to InjGuard. In Gemini CLI only you see the warning. In OpenCode it reaches the AI.
+- In Codex, an MCP result can arrive after a wait, even in your next message. InjGuard scans it before the AI reads it, but not if the server marks it as an error.
 - Very long results: Copilot CLI cuts the text before the hook sees it, and Gemini CLI can cut off the warning to the AI, though you still see it. When the AI later opens the saved full text, that is a local file and is not scanned.
 - Local file tools and shell commands without a download word such as `curl` are not scanned.
 - InjGuard misses some attacks. See the results in [README.md](README.md).
