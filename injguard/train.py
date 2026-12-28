@@ -30,6 +30,7 @@ EVALUATION_FILES = (
 
 
 def read_csv(path: Path) -> tuple[list[str], list[int]]:
+    csv.field_size_limit(2**31 - 1)  # the standard limit is 131,072 characters per text
     texts, labels = [], []
     with path.open(encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):

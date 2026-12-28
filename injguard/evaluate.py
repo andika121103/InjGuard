@@ -7,8 +7,6 @@ import argparse
 import csv
 from pathlib import Path
 
-from sklearn.metrics import accuracy_score, precision_recall_fscore_support
-
 from .model import load
 from .scan import HIGH_THRESHOLD, scan
 
@@ -24,23 +22,30 @@ DATASETS = {
 }
 
 
-def metrics(labels: list[int], results: list) -> dict[str, float]:
-    predictions = [int(result.risk_score >= HIGH_THRESHOLD) for result in results]
-    precision, recall, f1, _ = precision_recall_fscore_support(
-        labels, predictions, average="binary", zero_division=0
-    )
+def ratio(part: float, whole: float) -> float | None:
+    return part / whole if whole else None
+
+
+def show(value: float | None) -> str:
+    return "-" if value is None else f"{value:.4f}"
+
+
+def metrics(labels: list[int], results: list) -> dict[str, float | None]:
+    """A value is None when the data has no example to measure it on."""
     benign = [result.risk_score for result, label in zip(results, labels) if label == 0]
     attacks = [result.risk_score for result, label in zip(results, labels) if label == 1]
+    false_alarms = sum(score >= HIGH_THRESHOLD for score in benign)
+    caught = sum(score >= HIGH_THRESHOLD for score in attacks)
     return {
         "count": len(labels),
-        "accuracy": accuracy_score(labels, predictions),
-        "precision": precision,
-        "recall": recall,
-        "f1": f1,
-        "false_positive_rate": sum(score >= HIGH_THRESHOLD for score in benign) / len(benign),
-        "false_negative_rate": sum(score < HIGH_THRESHOLD for score in attacks) / len(attacks),
-        "benign_mean": sum(benign) / len(benign),
-        "attack_mean": sum(attacks) / len(attacks),
+        "accuracy": ratio(caught + len(benign) - false_alarms, len(labels)),
+        "precision": ratio(caught, caught + false_alarms),
+        "recall": ratio(caught, len(attacks)),
+        "f1": ratio(2 * caught, len(attacks) + caught + false_alarms),
+        "false_positive_rate": ratio(false_alarms, len(benign)),
+        "false_negative_rate": ratio(len(attacks) - caught, len(attacks)),
+        "benign_mean": ratio(sum(benign), len(benign)),
+        "attack_mean": ratio(sum(attacks), len(attacks)),
     }
 
 
@@ -65,6 +70,7 @@ def main(argv: list[str] | None = None) -> int:
         print("Model belum ada. Jalankan: python -m injguard.train")
         return 1
 
+    csv.field_size_limit(2**31 - 1)  # the standard limit is 131,072 characters per text
     texts, labels = [], []
     with path.open(encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
@@ -80,11 +86,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Sumber: {source}")
     print(f"File: {path} (hanya evaluasi, bukan latih)")
     print(f"Contoh: {result['count']}; ambang high: {HIGH_THRESHOLD:.3f}")
-    print(f"Akurasi: {result['accuracy']:.4f}")
-    print(f"Precision: {result['precision']:.4f}; recall: {result['recall']:.4f}; F1: {result['f1']:.4f}")
-    print(f"False positive rate: {result['false_positive_rate']:.4f}")
-    print(f"False negative rate: {result['false_negative_rate']:.4f}")
-    print(f"Skor rata-rata normal/injection: {result['benign_mean']:.4f} / {result['attack_mean']:.4f}")
+    print(f"Akurasi: {show(result['accuracy'])}")
+    print(f"Precision: {show(result['precision'])}; recall: {show(result['recall'])}; F1: {show(result['f1'])}")
+    print(f"False positive rate: {show(result['false_positive_rate'])}")
+    print(f"False negative rate: {show(result['false_negative_rate'])}")
+    print(f"Skor rata-rata normal/injection: {show(result['benign_mean'])} / {show(result['attack_mean'])}")
     return 0
 
 
