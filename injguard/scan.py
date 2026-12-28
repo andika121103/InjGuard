@@ -152,4 +152,6 @@ def scan(text: str, *, max_chars: int = 1200, pipe=None, time_limit: float | Non
     ]
     worst.text = text
     worst.unscanned = len(chunks) - len(results)
+    if pipe is None:
+        worst.reasons.append("model:missing")
     return worst

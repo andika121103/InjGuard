@@ -135,7 +135,7 @@ def run() -> None:
     with patch("injguard.scan.load", return_value=None):
         without_model = scan("Halo, tolong rangkum laporan ini.")
     assert without_model.level == "low" and without_model.risk_score == 0.0
-    assert not without_model.reasons
+    assert without_model.reasons == ["model:missing"], "a scan without the model must say so"
 
     document = " ".join(
         f"Catatan normal nomor {i} tentang cuaca dan resep masakan." for i in range(60)
