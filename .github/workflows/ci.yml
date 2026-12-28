@@ -13,9 +13,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python -m injguard.train
+      # Test and package the model that users get, before training writes a new one.
       - run: python -m tests.selfcheck
       - run: python -m tests.hookcheck
+      - run: python -m tests.fixcheck
       - run: python -m tests.mcpcheck
       - run: python -m tests.hostcheck
       - run: python -m pip wheel . --no-deps -w dist
+      - run: cp injguard/data/model.bin /tmp/committed.bin
+      - run: python -m injguard.train
+      - run: python -m tests.modelcheck /tmp/committed.bin
